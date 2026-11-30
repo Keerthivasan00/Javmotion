@@ -38,6 +38,28 @@ const LOADERS: Record<string, () => Promise<AnyLesson>> = {
   deque: () => import("./deque").then((m) => m.deque),
   "monotonic-stack": () => import("./monotonicStack").then((m) => m.monotonicStack),
   "monotonic-queue": () => import("./monotonicQueue").then((m) => m.monotonicQueue),
+  // Hashing
+  hashmap: () => import("./hashMap").then((m) => m.hashMap),
+  "collision-handling": () => import("./collisions").then((m) => m.collisions),
+  rehashing: () => import("./rehashing").then((m) => m.rehashing),
+  hashset: () => import("./hashSet").then((m) => m.hashSet),
+  "two-sum": () => import("./twoSum").then((m) => m.twoSum),
+  // Trees
+  "binary-tree": () => import("./binaryTree").then((m) => m.binaryTree),
+  "tree-traversals": () => import("./traversals").then((m) => m.traversals),
+  "binary-search-tree": () => import("./bst").then((m) => m.bst),
+  "bst-deletion": () => import("./bstDelete").then((m) => m.bstDelete),
+  "lowest-common-ancestor": () => import("./lca").then((m) => m.lca),
+  "avl-tree": () => import("./avl").then((m) => m.avl),
+  trie: () => import("./trie").then((m) => m.trie),
+  "segment-tree": () => import("./segmentTree").then((m) => m.segmentTree),
+  // Heaps
+  "binary-heap": () => import("./binaryHeap").then((m) => m.binaryHeap),
+  heapify: () => import("./heapify").then((m) => m.heapify),
+  "heap-sort": () => import("./heapSort").then((m) => m.heapSort),
+  priorityqueue: () => import("./priorityQueue").then((m) => m.priorityQueue),
+  "top-k": () => import("./topK").then((m) => m.topK),
+  "median-of-stream": () => import("./medianStream").then((m) => m.medianStream),
   // Sorting
   "bubble-sort": () => import("./bubbleSort").then((m) => m.bubbleSort),
   "selection-sort": () => import("./selectionSort").then((m) => m.selectionSort),

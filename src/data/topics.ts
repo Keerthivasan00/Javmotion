@@ -179,6 +179,28 @@ const READY = new Set<string>([
   "deque",
   "monotonic-stack",
   "monotonic-queue",
+  // Hashing
+  "hashmap",
+  "collision-handling",
+  "rehashing",
+  "hashset",
+  "two-sum",
+  // Trees
+  "binary-tree",
+  "tree-traversals",
+  "binary-search-tree",
+  "bst-deletion",
+  "lowest-common-ancestor",
+  "avl-tree",
+  "trie",
+  "segment-tree",
+  // Heaps
+  "binary-heap",
+  "heapify",
+  "heap-sort",
+  "priorityqueue",
+  "top-k",
+  "median-of-stream",
   // Sorting
   "bubble-sort",
   "selection-sort",

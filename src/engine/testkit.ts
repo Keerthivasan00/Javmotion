@@ -119,6 +119,40 @@ export function expectValidTrace<I>(lesson: Lesson<I>, steps: Step[]): void {
         else expect(ids.has(target), `tag ${name} → ${target} exists`).toBe(true);
       }
       for (const e of v.map?.entries ?? []) if (e.node !== null) expect(ids.has(e.node), `map ${e.key}`).toBe(true);
+    } else if (v.kind === "tree") {
+      const nodeIds = new Set(v.nodes.map((n) => n.id));
+      expect(nodeIds.size, "tree node ids unique").toBe(v.nodes.length);
+      if (v.root !== null) expect(nodeIds.has(v.root), "root exists").toBe(true);
+      for (const n of v.nodes) for (const k of n.kids) if (k !== null) expect(nodeIds.has(k), `${n.id} kid ${k} exists`).toBe(true);
+      for (const [name, id] of Object.entries(v.tags)) expect(nodeIds.has(id), `tag ${name} → ${id}`).toBe(true);
+      for (const g of v.ghosts) (expect(nodeIds.has(g.from)).toBe(true), expect(nodeIds.has(g.to)).toBe(true));
+      for (const op of s.ops) {
+        const refs = op.t === "compare" ? [op.a, op.b] : op.t === "visit" || op.t === "highlight" ? [op.target] : [];
+        for (const r of refs) expect(nodeIds.has(r.id), `op ref ${r.id}`).toBe(true);
+      }
+    } else if (v.kind === "heap") {
+      const itemIds = new Set<string>();
+      for (const p of v.parts) {
+        expect(p.size).toBeLessThanOrEqual(p.items.length);
+        for (const it of p.items) (expect(itemIds.has(it.id), `item ${it.id} unique`).toBe(false), itemIds.add(it.id));
+        for (const [name, slot] of Object.entries(p.pointers)) expect(slot, `heap pointer ${name}`).toBeLessThan(p.items.length);
+      }
+      for (const op of s.ops) {
+        const refs = op.t === "compare" || op.t === "swap" ? [op.a, op.b] : [];
+        for (const r of refs) expect(itemIds.has(r.id), `op ref ${r.id}`).toBe(true);
+      }
+    } else if (v.kind === "hash") {
+      const entryIds = new Set<string>();
+      for (const t of v.tables)
+        for (const b of t.buckets) for (const e of b) (expect(entryIds.has(e.id), `entry ${e.id} unique`).toBe(false), entryIds.add(e.id));
+      for (const t of v.tables) {
+        for (const slot of Object.values(t.pointers)) expect(slot).toBeLessThan(t.buckets.length);
+        for (const slot of Object.keys(t.marks)) expect(Number(slot)).toBeLessThan(t.buckets.length);
+      }
+      for (const op of s.ops) {
+        const refs = op.t === "compare" ? [op.a, op.b] : [];
+        for (const r of refs) expect(entryIds.has(r.id), `op ref ${r.id}`).toBe(true);
+      }
     } else if (v.kind === "stack" || v.kind === "queue") {
       expect(new Set(v.items.map((i) => i.id)).size, "item ids unique").toBe(v.items.length);
       if (v.kind === "queue" && v.ring) {

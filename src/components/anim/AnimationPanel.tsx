@@ -8,6 +8,9 @@ import { IntervalsView } from "./IntervalsView";
 import { LinkedListView } from "./LinkedListView";
 import { QueueView } from "./QueueView";
 import { StackView } from "./StackView";
+import { TreeView } from "./TreeView";
+import { HeapView } from "./HeapView";
+import { HashTableView } from "./HashTableView";
 import { MemoryView } from "./MemoryView";
 import { RowsView } from "./RowsView";
 import { ChangesLog, OutputConsole } from "./InfoPanels";
@@ -38,6 +41,12 @@ function Stage() {
       return <StackView />;
     case "queue":
       return <QueueView />;
+    case "tree":
+      return <TreeView />;
+    case "heap":
+      return <HeapView />;
+    case "hash":
+      return <HashTableView />;
     default:
       return null;
   }

@@ -164,8 +164,56 @@ export type QueueVisual = {
   note?: string;
 };
 
+
+/**
+ * One node of a tree. `kids` are the child ids in drawing order (binary trees: [left, right], `null` = no child;
+ * tries / segment trees: the existing children). `state` colours the node, `edge` the line from its parent.
+ * `order` is a visit-order badge, `sub` a small caption under the node (balance factor, range …),
+ * `end` marks the end of a word (trie) and `elabel` is the letter written on the edge from its parent.
+ */
+export type TreeNodeV = {
+  id: string;
+  value: number | string;
+  kids: (string | null)[];
+  state?: CellState;
+  edge?: CellState;
+  order?: number;
+  sub?: string;
+  end?: boolean;
+  elabel?: string;
+};
+
+/**
+ * A tree drawn with an automatic layout. `layout: "inorder"` puts node k at the k-th place of the in-order
+ * walk (binary trees); `"leaves"` gives every leaf its own column and centres parents over their children
+ * (tries, segment trees). `tags` maps a variable (curr, p …) to a node id. `ghosts` are dashed arrows for
+ * a pointer that is about to be written (`x.right = y`). Nodes not reachable from `root` are drawn to the right.
+ */
+export type TreeVisual = {
+  kind: "tree";
+  layout: "inorder" | "leaves";
+  root: string | null;
+  nodes: TreeNodeV[];
+  tags: Record<string, string>;
+  ghosts: { from: string; to: string }[];
+  strips: Strip[];
+  note?: string;
+};
+
+export type HeapItem = { id: string; value: number; state?: CellState };
+/** One binary heap stored in an array: `items[0..size)` is the heap, the rest is drawn in the array only (sorted tail). */
+export type HeapPart = { id: string; label: string; items: HeapItem[]; size: number; pointers: Record<string, number> };
+/** One or more heaps, each drawn as a tree and as its array side by side; `swap` ops use item ids. */
+export type HeapVisual = { kind: "heap"; parts: HeapPart[]; strips: Strip[]; note?: string };
+
+export type HashEntryV = { id: string; key: string; value?: number | string; state?: CellState };
+/** A bucket array; `buckets[i]` is the chain of bucket i (first entry = head). `marks` tint bucket indexes. */
+export type HashTableV = { id: string; label: string; buckets: HashEntryV[][]; marks: Record<number, CellState>; pointers: Record<string, number>; dim?: boolean };
+/** Hash tables with their chains. `calc` is the index calculation, e.g. `hash("cat") % 8 = 98262 % 8 = 6`. */
+export type HashVisual = { kind: "hash"; tables: HashTableV[]; calc?: string; stats?: string; strips: Strip[]; note?: string };
+
 /** What the renderers draw. Each renderer phase adds its own member to this union. */
-export type VisualState = ArrayVisual | RowsVisual | GridVisual | BarsVisual | MemoryVisual | IntervalsVisual | LinkedListVisual | StackVisual | QueueVisual;
+export type VisualState = ArrayVisual | RowsVisual | GridVisual | BarsVisual | MemoryVisual | IntervalsVisual | LinkedListVisual | StackVisual | QueueVisual | TreeVisual | HeapVisual | HashVisual;
 
 export type Step = {
   /** Line key shared by `java` and `pseudocode`. */
