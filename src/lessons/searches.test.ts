@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { arrayVisual } from "../engine/derive";
 import { compareOps, expectValidTrace, fiftyArrays, rng, sortedCopy } from "../engine/testkit";
 import type { Step } from "../engine/types";
 import { binarySearch } from "./binarySearch";
@@ -57,7 +58,7 @@ describe("linear-search trace vs reference (50 random inputs)", () => {
       expect(steps.filter((s) => s.line === "for")).toHaveLength(ref.idx === -1 ? arr.length + 1 : ref.idx + 1);
       if (ref.idx >= 0) {
         const last = steps[steps.length - 1];
-        expect(last.visual.states[last.visual.cells[ref.idx].id]).toBe("done");
+        expect(arrayVisual(last).states[arrayVisual(last).cells[ref.idx].id]).toBe("done");
       }
     });
   });

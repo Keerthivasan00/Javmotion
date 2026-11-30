@@ -148,7 +148,35 @@ const SOURCE: Record<string, Row[]> = {
 };
 
 /** Slugs of lessons that are built (must also be registered in src/lessons/index.ts). */
-const READY = new Set<string>(["linear-search", "binary-search", "bubble-sort", "selection-sort", "insertion-sort"]);
+const READY = new Set<string>([
+  // Foundations
+  "big-o",
+  "memory-and-references",
+  // Arrays
+  "arrays",
+  "arraylist",
+  "linear-search",
+  "two-pointers",
+  "sliding-window",
+  "prefix-sums",
+  "kadane",
+  "merge-intervals",
+  "string-pattern-matching",
+  "kmp",
+  "2d-arrays",
+  // Sorting
+  "bubble-sort",
+  "selection-sort",
+  "insertion-sort",
+  "merge-sort",
+  "quick-sort",
+  "quickselect",
+  "counting-sort",
+  "radix-sort",
+  // Searching
+  "binary-search",
+  "binary-search-on-answer",
+]);
 
 export const categories: Category[] = Object.entries(SOURCE).map(([name, rows]) => ({
   name,

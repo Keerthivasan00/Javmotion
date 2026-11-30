@@ -42,8 +42,8 @@ export function WatchPanel() {
   const dir = delta < 0 ? -1 : 1;
 
   return (
-    <section aria-label="Variables" className="min-h-[2.5rem]">
-      <ul className="flex flex-wrap gap-2">
+    <section aria-label="Variables" className="min-h-[2.5rem] pt-2.5">
+      <ul className="flex flex-wrap gap-x-2 gap-y-3">
         <AnimatePresence initial={false}>
           {entries.map(([name, value]) => {
             const changed = step.changed.includes(name);
@@ -56,7 +56,7 @@ export function WatchPanel() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.85 }}
                 transition={{ duration: t(0.25) }}
-                className="relative overflow-hidden rounded-lg border bg-surface px-3 py-0.5"
+                className="relative rounded-lg border bg-surface px-3 py-0.5"
                 style={{
                   borderColor: changed ? "var(--accent)" : "var(--border)",
                   transition: `border-color ${t(0.3)}s`,
@@ -66,7 +66,7 @@ export function WatchPanel() {
                   <motion.span
                     key={`flash-${index}`}
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-accent"
+                    className="pointer-events-none absolute inset-0 rounded-[7px] bg-accent"
                     initial={{ opacity: 0.45 }}
                     animate={{ opacity: 0 }}
                     transition={{ duration: t(0.4), ease: "easeOut" }}
@@ -75,10 +75,22 @@ export function WatchPanel() {
                 <div className="relative flex items-center gap-2">
                   <span className="font-mono text-sm text-muted">{name}</span>
                   <Odometer value={show(value)} dir={dir} />
-                  <span className="inline-block min-w-[3.6rem] text-left font-mono text-sm font-semibold text-accent" aria-live="polite">
-                    {changed ? (before === undefined ? "new" : `${show(before)} → ${show(value)}`) : ""}
-                  </span>
                 </div>
+                <AnimatePresence>
+                  {changed && (
+                    <motion.span
+                      key={`cap-${index}`}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: t(0.25) }}
+                      className="absolute -top-3 right-1 whitespace-nowrap rounded-md border border-accent bg-surface px-1.5 font-mono text-sm font-semibold leading-5 text-accent"
+                      aria-live="polite"
+                    >
+                      {before === undefined ? "new" : `${show(before)} → ${show(value)}`}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </motion.li>
             );
           })}

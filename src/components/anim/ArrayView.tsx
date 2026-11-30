@@ -1,31 +1,17 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUp } from "lucide-react";
-import type { ArrayCell, CellState, Op } from "../../engine/types";
+import type { ArrayCell } from "../../engine/types";
+import { LOOKS, lookOf, mix, opIds, type Look } from "./cellStyle";
 import { usePlayer } from "../../store/player";
 import { useStepTransition, useTiming } from "./hooks";
+import { useStageHeight } from "./stageSpace";
 import { pointerColor, pointerRank, pointerText } from "./pointerStyle";
 
 const BADGE_H = 34;
 const LABEL_H = 20;
-const MIN_CELL = 44;
+const MIN_CELL = 40;
 const MAX_CELL = 50;
-
-type Look = "comparing" | "moved" | "done" | "active" | "ruled" | "default";
-
-const mix = (c: string, pct: number, base = "transparent") => `color-mix(in srgb, ${c} ${pct}%, ${base})`;
-
-const LOOKS: Record<Look, { border: string; bg: string; color: string }> = {
-  comparing: { border: "var(--c-comparing)", bg: mix("var(--c-comparing)", 24, "var(--surface)"), color: "var(--text)" },
-  moved: { border: "var(--c-moved)", bg: mix("var(--c-moved)", 22, "var(--surface)"), color: "var(--text)" },
-  done: { border: "var(--c-done)", bg: mix("var(--c-done)", 20, "var(--surface)"), color: "var(--text)" },
-  active: { border: "var(--c-active)", bg: mix("var(--c-active)", 35, "var(--surface)"), color: "var(--text)" },
-  ruled: { border: mix("var(--text)", 18), bg: "transparent", color: "var(--c-ruled)" },
-  default: { border: mix("var(--accent)", 38, "var(--border)"), bg: "var(--surface)", color: "var(--text)" },
-};
-
-const lookOf = (comparing: boolean, moved: boolean, state: CellState | undefined): Look =>
-  comparing ? "comparing" : moved ? "moved" : state === "done" ? "done" : state === "active" ? "active" : state === "ruled" ? "ruled" : "default";
 
 function Cell(props: {
   cell: ArrayCell;
@@ -98,21 +84,11 @@ function Cell(props: {
   );
 }
 
-const opIds = (ops: Op[], kinds: Op["t"][]): Set<string> => {
-  const ids = new Set<string>();
-  for (const o of ops) {
-    if (!kinds.includes(o.t)) continue;
-    if (o.t === "move") ids.add(o.from.id);
-    else if (o.t === "swap") (ids.add(o.a.id), ids.add(o.b.id));
-    else if (o.t === "set" || o.t === "highlight" || o.t === "visit") ids.add(o.target.id);
-  }
-  return ids;
-};
-
 export function ArrayView() {
   const steps = usePlayer((s) => s.steps);
   const { index, from, delta } = useStepTransition();
   const { t } = useTiming();
+  const stageH = useStageHeight();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
 
@@ -131,6 +107,7 @@ export function ArrayView() {
     const names = new Set<string>();
     let held = false;
     for (const s of steps) {
+      if (s.visual.kind !== "array") continue;
       if (s.visual.held) held = true;
       for (const n of Object.keys(s.visual.pointers)) names.add(n);
     }
@@ -138,13 +115,16 @@ export function ArrayView() {
   }, [steps]);
 
   const step = steps[index];
-  if (!step) return null;
+  if (!step || step.visual.kind !== "array") return null;
   const prev = steps[from] ?? step;
   const v = step.visual;
   const n = v.cells.length;
 
   const gap = width > 0 && (width - 8) / n < MIN_CELL + 10 ? 6 : 10;
-  const size = Math.max(MIN_CELL, Math.min(MAX_CELL, Math.floor(((width || 520) - 8 - (n - 1) * gap) / n)));
+  // Height fit: lane (when a cell can be held) + badge row + cells + index row + pointer rows.
+  const fixedH = BADGE_H + 22 + ptrRows * 28 + 8 + (hasHeld ? LABEL_H + 6 : 0);
+  const heightSize = stageH > 0 ? Math.floor((stageH - fixedH) / (hasHeld ? 2 : 1)) : MAX_CELL;
+  const size = Math.max(MIN_CELL, Math.min(MAX_CELL, Math.floor(((width || 520) - 8 - (n - 1) * gap) / n), Math.max(heightSize, MIN_CELL)));
   const pitch = size + gap;
   const rowW = n * size + (n - 1) * gap;
   const laneH = hasHeld ? size + LABEL_H + 6 : 0;
@@ -159,7 +139,7 @@ export function ArrayView() {
   const tOps = Math.abs(delta) === 1 ? steps[Math.max(index, from)].ops : [];
   const arcOf = new Map<string, number>();
   for (const o of tOps) if (o.t === "swap") (arcOf.set(o.a.id, -size * 0.55), arcOf.set(o.b.id, size * 0.55));
-  const prevDone = new Set(Object.entries(prev.visual.states).filter(([, s]) => s === "done").map(([id]) => id));
+  const prevDone = new Set(Object.entries(prev.visual.kind === "array" ? prev.visual.states : {}).filter(([, s]) => s === "done").map(([id]) => id));
   const orderKey = `${v.cells.map((c) => c.id).join(",")}|${v.held?.id ?? ""}`;
 
   const slotOf = (id: string) => v.cells.findIndex((c) => c.id === id);

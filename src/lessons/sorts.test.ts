@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { javaArray } from "../engine/derive";
+import { arrayVisual, javaArray } from "../engine/derive";
 import { compareOps, expectValidTrace, fiftyArrays, sortedCopy, worstCases, type Cmp } from "../engine/testkit";
 import type { Lesson, Step } from "../engine/types";
 import { bubbleSort } from "./bubbleSort";
@@ -67,7 +67,7 @@ function refInsertion(input: number[]): Ref {
   return { sorted: a, compares, writes };
 }
 
-const finalArray = (steps: Step[]) => javaArray(steps[steps.length - 1].visual);
+const finalArray = (steps: Step[]) => javaArray(arrayVisual(steps[steps.length - 1]));
 const count = (steps: Step[], t: string) => steps.reduce((n, s) => n + s.ops.filter((o) => o.t === t).length, 0);
 
 function suite(lesson: Lesson<number[]>, ref: (a: number[]) => Ref) {
@@ -92,7 +92,7 @@ function suite(lesson: Lesson<number[]>, ref: (a: number[]) => Ref) {
 
         // The array is always a permutation of the input whenever nothing is held.
         for (const s of steps) {
-          if (!s.visual.held) expect(sortedCopy(javaArray(s.visual))).toEqual(sortedCopy(input));
+          if (!arrayVisual(s).held) expect(sortedCopy(javaArray(arrayVisual(s)))).toEqual(sortedCopy(input));
         }
       });
     });
@@ -122,10 +122,10 @@ describe("nested loops are fully visible", () => {
     const steps = bubbleSort.trace([5, 1, 4, 2, 8]);
     const doneAfterPass = steps
       .filter((s) => s.line === "inner" && s.loops.some((l) => l.id === "for-j" && l.finished))
-      .map((s) => s.visual.cells.map((c, slot) => (s.visual.states[c.id] === "done" ? slot : -1)).filter((x) => x >= 0));
+      .map((s) => arrayVisual(s).cells.map((c, slot) => (arrayVisual(s).states[c.id] === "done" ? slot : -1)).filter((x) => x >= 0));
     expect(doneAfterPass).toEqual([[4], [3, 4], [2, 3, 4], [1, 2, 3, 4]]);
     const last = steps.filter((s) => s.line === "outer").pop()!;
-    expect(Object.values(last.visual.states).every((st) => st === "done")).toBe(true);
+    expect(Object.values(arrayVisual(last).states).every((st) => st === "done")).toBe(true);
   });
 
   it("selection sort and insertion sort show the inner loop row inside the outer loop row", () => {

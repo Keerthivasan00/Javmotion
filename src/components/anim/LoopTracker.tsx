@@ -6,7 +6,7 @@ import { usePlayer } from "../../store/player";
 import { useStepTransition, useTiming } from "./hooks";
 import { pointerColor, pointerText } from "./pointerStyle";
 
-const ROW_H = 38;
+const ROW_H = 34;
 
 function Dots({ loop }: { loop: LoopCtx }) {
   const { t } = useTiming();
@@ -50,24 +50,27 @@ function LoopRow({ loop, depth }: { loop: LoopCtx; depth: number }) {
       style={{ marginLeft: depth * 20 }}
     >
       <div
-        className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-surface px-3 py-1"
+        className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-surface px-3 py-0.5"
         style={{ borderColor: loop.finished ? "var(--border)" : `color-mix(in srgb, ${color} 55%, var(--border))`, minHeight: ROW_H - 6 }}
       >
         {depth > 0 ? <CornerDownRight size={14} className="text-faint" aria-hidden="true" /> : <Repeat size={14} className="text-faint" aria-hidden="true" />}
         <span className="font-mono text-sm font-semibold" style={{ color: pointerText(varNames[0] ?? "") }}>
           {loop.label}
         </span>
+        {loop.text && <span className="font-mono text-sm text-text">{loop.text}</span>}
         <span className="font-mono text-sm text-muted">
           {Object.entries(loop.vars)
             .filter(([k]) => !loop.label.split(/\s+/).includes(k))
             .map(([k, val]) => `${k} = ${val}`)
             .join(", ")}
         </span>
-        <span className="text-sm text-muted">
-          iteration {loop.iteration}
-          {loop.total !== undefined && (loop.totalIsMax ? ` · at most ${loop.total}` : ` of ${loop.total}`)}
-        </span>
-        {loop.total !== undefined && loop.total <= 24 && <Dots loop={loop} />}
+        {loop.text === undefined && (
+          <span className="text-sm text-muted">
+            iteration {loop.iteration}
+            {loop.total !== undefined && (loop.totalIsMax ? ` · at most ${loop.total}` : ` of ${loop.total}`)}
+          </span>
+        )}
+        {loop.text === undefined && loop.total !== undefined && loop.total <= 24 && <Dots loop={loop} />}
         {loop.finished && <span className="text-sm font-medium text-done">loop finished (condition false)</span>}
       </div>
     </motion.div>

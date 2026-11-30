@@ -8,11 +8,33 @@ export type AnyLesson = Lesson<any>;
  * To add a lesson: create src/lessons/<slug>.ts, add a loader here, flip its topic to "ready".
  */
 const LOADERS: Record<string, () => Promise<AnyLesson>> = {
+  // Foundations
+  "big-o": () => import("./bigO").then((m) => m.bigO),
+  "memory-and-references": () => import("./memoryRefs").then((m) => m.memoryRefs),
+  // Arrays
+  arrays: () => import("./arrays").then((m) => m.arraysLesson),
+  arraylist: () => import("./arrayList").then((m) => m.arrayList),
   "linear-search": () => import("./linearSearch").then((m) => m.linearSearch),
-  "binary-search": () => import("./binarySearch").then((m) => m.binarySearch),
+  "two-pointers": () => import("./twoPointers").then((m) => m.twoPointers),
+  "sliding-window": () => import("./slidingWindow").then((m) => m.slidingWindow),
+  "prefix-sums": () => import("./prefixSums").then((m) => m.prefixSums),
+  kadane: () => import("./kadane").then((m) => m.kadane),
+  "merge-intervals": () => import("./mergeIntervals").then((m) => m.mergeIntervals),
+  "string-pattern-matching": () => import("./stringMatch").then((m) => m.stringMatch),
+  kmp: () => import("./kmp").then((m) => m.kmp),
+  "2d-arrays": () => import("./grid2d").then((m) => m.grid2d),
+  // Sorting
   "bubble-sort": () => import("./bubbleSort").then((m) => m.bubbleSort),
   "selection-sort": () => import("./selectionSort").then((m) => m.selectionSort),
   "insertion-sort": () => import("./insertionSort").then((m) => m.insertionSort),
+  "merge-sort": () => import("./mergeSort").then((m) => m.mergeSort),
+  "quick-sort": () => import("./quickSort").then((m) => m.quickSort),
+  quickselect: () => import("./quickselect").then((m) => m.quickselect),
+  "counting-sort": () => import("./countingSort").then((m) => m.countingSort),
+  "radix-sort": () => import("./radixSort").then((m) => m.radixSort),
+  // Searching
+  "binary-search": () => import("./binarySearch").then((m) => m.binarySearch),
+  "binary-search-on-answer": () => import("./searchOnAnswer").then((m) => m.searchOnAnswer),
 };
 
 const cache = new Map<string, Promise<AnyLesson>>();

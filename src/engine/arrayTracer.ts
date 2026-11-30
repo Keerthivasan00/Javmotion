@@ -1,24 +1,23 @@
-import type { ArrayCell, CellState, LoopCtx, Op, Ref, Step, Tag } from "./types";
+import { BaseTracer } from "./baseTracer";
+import type { ArrayCell, ArrayVisual, CellState, Op, Ref } from "./types";
 
-export type StepSpec = { line: string; tag: Tag; say: string; ops?: Op[]; output?: string[] };
+export type { StepSpec } from "./baseTracer";
 
 /**
  * Builds the Step list for array algorithms. A lesson mutates the tracer's state (vars, loops,
  * pointers, cells …) exactly like the Java code mutates memory, then calls `emit` once per
  * executed Java line. `emit` snapshots everything, so later mutation never touches old steps.
  */
-export class ArrayTracer {
-  readonly steps: Step[] = [];
+export class ArrayTracer extends BaseTracer<ArrayVisual> {
   cells: ArrayCell[];
   pointers: Record<string, number> = {};
   states: Record<string, CellState> = {};
   held?: { id: string; label: string };
   ghost?: { slot: number; value: number };
-  vars: Record<string, unknown> = {};
-  loops: LoopCtx[] = [];
   private lastPointers: Record<string, number> = {};
 
   constructor(values: readonly number[]) {
+    super();
     this.cells = values.map((value, k) => ({ id: `c${k}`, value }));
   }
 
@@ -88,34 +87,31 @@ export class ArrayTracer {
     return { t: "swap", a: { id: ca.id }, b: { id: this.cells[a].id } };
   }
 
-  emit(spec: StepSpec): void {
-    const prev = this.steps[this.steps.length - 1];
-    const changed = prev ? Object.keys(this.vars).filter((k) => !(k in prev.vars) || !Object.is(prev.vars[k], this.vars[k])) : [];
+  /** `arr[slot] = value` on a cell that stays in place (the value cross-fades). */
+  setValue(slot: number, value: number): Op {
+    const old = this.cells[slot].value;
+    this.cells[slot] = { ...this.cells[slot], value };
+    return { t: "set", target: { id: this.cells[slot].id }, old, value };
+  }
 
-    const ptrOps: Op[] = [];
+  protected autoOps(): Op[] {
+    const ops: Op[] = [];
     for (const [name, to] of Object.entries(this.pointers)) {
       const from = this.lastPointers[name];
-      if (from !== to) ptrOps.push({ t: "pointer", name, from, to });
+      if (from !== to) ops.push({ t: "pointer", name, from, to });
     }
     this.lastPointers = { ...this.pointers };
+    return ops;
+  }
 
-    this.steps.push({
-      line: spec.line,
-      tag: spec.tag,
-      say: spec.say,
-      vars: { ...this.vars },
-      changed,
-      loops: this.loops.map((l) => ({ ...l, vars: { ...l.vars } })),
-      visual: {
-        kind: "array",
-        cells: this.cells.map((c) => ({ ...c })),
-        pointers: { ...this.pointers },
-        states: { ...this.states },
-        held: this.held ? { ...this.held } : undefined,
-        ghost: this.ghost ? { ...this.ghost } : undefined,
-      },
-      ops: [...ptrOps, ...(spec.ops ?? [])],
-      output: spec.output,
-    });
+  protected snapshot(): ArrayVisual {
+    return {
+      kind: "array",
+      cells: this.cells.map((c) => ({ ...c })),
+      pointers: { ...this.pointers },
+      states: { ...this.states },
+      held: this.held ? { ...this.held } : undefined,
+      ghost: this.ghost ? { ...this.ghost } : undefined,
+    };
   }
 }

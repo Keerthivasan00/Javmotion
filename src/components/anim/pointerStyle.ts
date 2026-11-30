@@ -6,12 +6,20 @@ const COLORS: Record<string, string> = {
   high: "var(--p-high)",
   mid: "var(--p-mid)",
   min: "var(--p-min)",
+  left: "var(--p-low)",
+  right: "var(--p-high)",
+  lo: "var(--p-low)",
+  hi: "var(--p-high)",
+  pivot: "var(--p-min)",
+  x: "var(--p-i)",
+  size: "var(--accent)",
+  k: "var(--p-j)",
 };
 
 export const pointerColor = (name: string): string => COLORS[name] ?? "var(--accent)";
 
 /** Stable stacking order when several tags share one cell. */
-const ORDER = ["i", "j", "min", "low", "mid", "high"];
+const ORDER = ["i", "j", "k", "x", "min", "pivot", "left", "lo", "low", "mid", "size", "right", "hi", "high"];
 export const pointerRank = (name: string): number => {
   const k = ORDER.indexOf(name);
   return k === -1 ? ORDER.length : k;
