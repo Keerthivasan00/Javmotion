@@ -5,6 +5,9 @@ import { ArrayView } from "./ArrayView";
 import { BarsView } from "./BarsView";
 import { GridView } from "./GridView";
 import { IntervalsView } from "./IntervalsView";
+import { LinkedListView } from "./LinkedListView";
+import { QueueView } from "./QueueView";
+import { StackView } from "./StackView";
 import { MemoryView } from "./MemoryView";
 import { RowsView } from "./RowsView";
 import { ChangesLog, OutputConsole } from "./InfoPanels";
@@ -29,6 +32,12 @@ function Stage() {
       return <MemoryView />;
     case "intervals":
       return <IntervalsView />;
+    case "list":
+      return <LinkedListView />;
+    case "stack":
+      return <StackView />;
+    case "queue":
+      return <QueueView />;
     default:
       return null;
   }

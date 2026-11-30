@@ -14,12 +14,26 @@ const COLORS: Record<string, string> = {
   x: "var(--p-i)",
   size: "var(--accent)",
   k: "var(--p-j)",
+  head: "var(--p-low)",
+  tail: "var(--p-high)",
+  prev: "var(--p-j)",
+  curr: "var(--p-i)",
+  next: "var(--p-min)",
+  slow: "var(--p-low)",
+  fast: "var(--p-high)",
+  l1: "var(--p-i)",
+  l2: "var(--p-j)",
+  front: "var(--p-low)",
+  rear: "var(--p-high)",
+  top: "var(--p-i)",
+  back: "var(--p-high)",
+  lru: "var(--c-error)",
 };
 
 export const pointerColor = (name: string): string => COLORS[name] ?? "var(--accent)";
 
 /** Stable stacking order when several tags share one cell. */
-const ORDER = ["i", "j", "k", "x", "min", "pivot", "left", "lo", "low", "mid", "size", "right", "hi", "high"];
+const ORDER = ["head", "slow", "l1", "i", "j", "k", "x", "min", "pivot", "left", "lo", "low", "front", "prev", "curr", "next", "mid", "size", "top", "right", "hi", "high", "fast", "l2", "tail", "rear", "back", "lru"];
 export const pointerRank = (name: string): number => {
   const k = ORDER.indexOf(name);
   return k === -1 ? ORDER.length : k;

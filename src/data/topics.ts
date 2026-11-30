@@ -164,6 +164,21 @@ const READY = new Set<string>([
   "string-pattern-matching",
   "kmp",
   "2d-arrays",
+  // Linked Lists
+  "singly-linked-list",
+  "doubly-linked-list",
+  "fast-and-slow-pointers",
+  "reverse-a-list",
+  "merge-sorted-lists",
+  "lru-cache",
+  // Stacks & Queues
+  "stack",
+  "queue",
+  "balanced-brackets",
+  "circular-queue",
+  "deque",
+  "monotonic-stack",
+  "monotonic-queue",
   // Sorting
   "bubble-sort",
   "selection-sort",

@@ -23,6 +23,21 @@ const LOADERS: Record<string, () => Promise<AnyLesson>> = {
   "string-pattern-matching": () => import("./stringMatch").then((m) => m.stringMatch),
   kmp: () => import("./kmp").then((m) => m.kmp),
   "2d-arrays": () => import("./grid2d").then((m) => m.grid2d),
+  // Linked Lists
+  "singly-linked-list": () => import("./singlyLinkedList").then((m) => m.singlyLinkedList),
+  "doubly-linked-list": () => import("./doublyLinkedList").then((m) => m.doublyLinkedList),
+  "fast-and-slow-pointers": () => import("./fastSlow").then((m) => m.fastSlow),
+  "reverse-a-list": () => import("./reverseList").then((m) => m.reverseList),
+  "merge-sorted-lists": () => import("./mergeLists").then((m) => m.mergeLists),
+  "lru-cache": () => import("./lruCache").then((m) => m.lruCache),
+  // Stacks & Queues
+  stack: () => import("./stackQueue").then((m) => m.stack),
+  queue: () => import("./stackQueue").then((m) => m.queue),
+  "balanced-brackets": () => import("./balancedBrackets").then((m) => m.balancedBrackets),
+  "circular-queue": () => import("./circularQueue").then((m) => m.circularQueue),
+  deque: () => import("./deque").then((m) => m.deque),
+  "monotonic-stack": () => import("./monotonicStack").then((m) => m.monotonicStack),
+  "monotonic-queue": () => import("./monotonicQueue").then((m) => m.monotonicQueue),
   // Sorting
   "bubble-sort": () => import("./bubbleSort").then((m) => m.bubbleSort),
   "selection-sort": () => import("./selectionSort").then((m) => m.selectionSort),

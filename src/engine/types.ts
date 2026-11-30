@@ -25,7 +25,7 @@ export type Op =
   | { t: "move"; from: Ref; to: Ref; value: unknown }
   | { t: "set"; target: Ref; old: unknown; value: unknown }
   | { t: "pointer"; name: string; from?: number; to: number }
-  | { t: "push" | "pop" | "enqueue" | "dequeue"; value: unknown }
+  | { t: "push" | "pop" | "enqueue" | "dequeue"; value: unknown; /** Deques: which end the value enters / leaves. */ end?: "front" | "back" }
   | { t: "visit" | "highlight"; target: Ref }
   | { t: "return"; value: unknown };
 
@@ -106,8 +106,66 @@ export type IntervalsVisual = {
   current?: string;
 };
 
+/**
+ * One node of a linked list. `id` is stable. Nodes of a lane are drawn left → right in the order they
+ * appear in `nodes`; `next` / `prev` are the real pointers (they may point anywhere, e.g. backwards).
+ */
+export type ListNodeV = {
+  id: string;
+  value: number | string;
+  next: string | null;
+  prev?: string | null;
+  lane: string;
+  state?: CellState;
+  /** Lifted above its lane: a node that is not linked into the list yet (or just got unlinked). */
+  raised?: boolean;
+  /** Sentinel / dummy node: drawn dashed. */
+  dummy?: boolean;
+};
+
+export type ListLane = { id: string; label?: string; /** Draw the `null` terminator after the last node. Default true. */ nullEnd?: boolean };
+export type MapEntry = { key: string; node: string | null; state?: CellState };
+
+/**
+ * Linked lists as boxes and arrows. `tags` maps a pointer variable (head, curr …) to a node id, or to
+ * `null:<laneId>` for a variable that is null. `map` is an optional HashMap drawn under the lanes
+ * whose entries point at nodes (LRU cache).
+ */
+export type LinkedListVisual = {
+  kind: "list";
+  doubly: boolean;
+  lanes: ListLane[];
+  nodes: ListNodeV[];
+  tags: Record<string, string>;
+  map?: { title: string; entries: MapEntry[] };
+};
+
+/** A little labelled row of cells shown next to a stack / queue (the input string, the result array …). */
+export type Strip = { label: string; cells: { value: number | string; state?: CellState }[]; pointers: Record<string, number> };
+
+/** One element of a stack / queue. `sub` is a small caption (e.g. the index it came from). */
+export type SeqItem = { id: string; value: number | string; state?: CellState; sub?: string };
+
+/** A vertical stack, bottom → top in `items`. `capacity` draws empty slots up to that size. */
+export type StackVisual = { kind: "stack"; items: SeqItem[]; capacity?: number; strips: Strip[]; label?: string; note?: string };
+
+/**
+ * A horizontal queue / deque (front → rear in `items`) or a circular buffer drawn as a ring (`ring`).
+ * In ring mode `slots[k]` is the content of array slot k.
+ */
+export type QueueVisual = {
+  kind: "queue";
+  mode: "queue" | "deque" | "ring";
+  items: SeqItem[];
+  capacity?: number;
+  ring?: { slots: (SeqItem | null)[]; front: number | null; rear: number | null; size: number; note?: string };
+  strips: Strip[];
+  label?: string;
+  note?: string;
+};
+
 /** What the renderers draw. Each renderer phase adds its own member to this union. */
-export type VisualState = ArrayVisual | RowsVisual | GridVisual | BarsVisual | MemoryVisual | IntervalsVisual;
+export type VisualState = ArrayVisual | RowsVisual | GridVisual | BarsVisual | MemoryVisual | IntervalsVisual | LinkedListVisual | StackVisual | QueueVisual;
 
 export type Step = {
   /** Line key shared by `java` and `pseudocode`. */

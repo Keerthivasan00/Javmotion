@@ -105,6 +105,28 @@ export function expectValidTrace<I>(lesson: Lesson<I>, steps: Step[]): void {
         }
       }
     }
+    else if (v.kind === "list") {
+      const ids = new Set(v.nodes.map((n) => n.id));
+      expect(ids.size, "node ids unique").toBe(v.nodes.length);
+      const lanes = new Set(v.lanes.map((l) => l.id));
+      for (const n of v.nodes) {
+        expect(lanes.has(n.lane), `lane of ${n.id}`).toBe(true);
+        if (n.next !== null) expect(ids.has(n.next), `${n.id}.next → ${n.next} exists`).toBe(true);
+        if (n.prev) expect(ids.has(n.prev), `${n.id}.prev → ${n.prev} exists`).toBe(true);
+      }
+      for (const [name, target] of Object.entries(v.tags)) {
+        if (target.startsWith("null:")) expect(lanes.has(target.slice(5)), `tag ${name}`).toBe(true);
+        else expect(ids.has(target), `tag ${name} → ${target} exists`).toBe(true);
+      }
+      for (const e of v.map?.entries ?? []) if (e.node !== null) expect(ids.has(e.node), `map ${e.key}`).toBe(true);
+    } else if (v.kind === "stack" || v.kind === "queue") {
+      expect(new Set(v.items.map((i) => i.id)).size, "item ids unique").toBe(v.items.length);
+      if (v.kind === "queue" && v.ring) {
+        expect(v.ring.slots.length).toBe(v.capacity);
+        for (const p of [v.ring.front, v.ring.rear]) if (p !== null) expect(p).toBeLessThan(v.ring.slots.length);
+      }
+      for (const st of v.strips) for (const [name, slot] of Object.entries(st.pointers)) expect(slot, `strip pointer ${name}`).toBeLessThan(st.cells.length);
+    }
   });
 
   // The program printed something, and it ended outside every loop (or on a loop whose condition just turned false).
