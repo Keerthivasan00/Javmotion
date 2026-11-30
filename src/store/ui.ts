@@ -18,6 +18,7 @@ interface UIState {
   setSearch: (v: boolean) => void;
   toggleGroup: (name: string, forceOpen?: boolean) => void;
   toggleCompleted: (slug: string) => void;
+  markCompleted: (slug: string) => void;
 }
 
 export const useUI = create<UIState>((set, get) => ({
@@ -43,6 +44,13 @@ export const useUI = create<UIState>((set, get) => ({
   toggleCompleted: (slug) => {
     const cur = get().completed;
     const next = cur.includes(slug) ? cur.filter((s) => s !== slug) : [...cur, slug];
+    writeJSON(DONE_KEY, next);
+    set({ completed: next });
+  },
+  markCompleted: (slug) => {
+    const cur = get().completed;
+    if (cur.includes(slug)) return;
+    const next = [...cur, slug];
     writeJSON(DONE_KEY, next);
     set({ completed: next });
   },

@@ -4,6 +4,8 @@ import { ArrowLeft, ArrowRight, Hammer, Search } from "lucide-react";
 import { getNeighbors, getTopic } from "../data/topics";
 import { useUI } from "../store/ui";
 import { DifficultyBadge } from "../components/Badges";
+import { getLesson } from "../lessons";
+import { LessonWorkspace } from "../components/lesson/LessonWorkspace";
 import { NotFoundPage } from "./NotFound";
 
 export function LessonPage() {
@@ -12,6 +14,8 @@ export function LessonPage() {
   const setSearch = useUI((s) => s.setSearch);
 
   if (!topic) return <NotFoundPage />;
+  const lesson = getLesson(topic.slug);
+  if (lesson) return <LessonWorkspace lesson={lesson} />;
   const { prev, next } = getNeighbors(topic.slug);
 
   return (

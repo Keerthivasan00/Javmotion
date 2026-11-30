@@ -17,7 +17,7 @@ export function Layout() {
       <Navbar />
       <div className="flex min-h-0 flex-1">
         <Sidebar />
-        <main ref={mainRef} className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
+        <main ref={mainRef} className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
           <Outlet />
         </main>
       </div>

@@ -119,3 +119,50 @@ body {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ---------- Code syntax tokens ---------- */
+:root,
+:root[data-theme="dark"] {
+  --tok-keyword: #c4a5ff;
+  --tok-type: #65b8ff;
+  --tok-string: #86efac;
+  --tok-number: #fcd34d;
+  --tok-comment: color-mix(in srgb, #e8eefb 42%, transparent);
+  --tok-fn: #7dd3fc;
+  --tok-op: color-mix(in srgb, #e8eefb 75%, transparent);
+}
+:root[data-theme="light"] {
+  --tok-keyword: #7c3aed;
+  --tok-type: #0b6fd6;
+  --tok-string: #15803d;
+  --tok-number: #b45309;
+  --tok-comment: #7a879f;
+  --tok-fn: #0369a1;
+  --tok-op: #4a5878;
+}
+
+/* ---------- Resizable panel separators ---------- */
+[data-separator] {
+  position: relative;
+  flex: none;
+  background: var(--border);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+[data-separator][aria-orientation="vertical"] {
+  width: 6px;
+}
+[data-separator][aria-orientation="horizontal"] {
+  height: 6px;
+}
+[data-separator]:hover,
+[data-separator]:focus-visible,
+[data-separator="active"] {
+  background: var(--primary);
+  box-shadow: 0 0 12px var(--glow);
+  outline: none;
+}
+[data-separator]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  border-radius: 0;
+}
