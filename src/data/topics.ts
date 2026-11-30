@@ -38,7 +38,6 @@ const SOURCE: Record<string, Row[]> = {
     ["Divide & Conquer", M],
   ],
   Arrays: [
-    ["Sum of Array", E],
     ["Arrays", E],
     ["ArrayList", E],
     ["Linear Search", E],
@@ -149,7 +148,7 @@ const SOURCE: Record<string, Row[]> = {
 };
 
 /** Slugs of lessons that are built (must also be registered in src/lessons/index.ts). */
-const READY = new Set<string>(["sum-of-array"]);
+const READY = new Set<string>(["linear-search", "binary-search", "bubble-sort", "selection-sort", "insertion-sort"]);
 
 export const categories: Category[] = Object.entries(SOURCE).map(([name, rows]) => ({
   name,

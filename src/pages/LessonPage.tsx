@@ -1,12 +1,57 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Hammer, Search } from "lucide-react";
 import { getNeighbors, getTopic } from "../data/topics";
 import { useUI } from "../store/ui";
 import { DifficultyBadge } from "../components/Badges";
-import { getLesson } from "../lessons";
+import { hasLesson, loadLesson, type AnyLesson } from "../lessons";
 import { LessonWorkspace } from "../components/lesson/LessonWorkspace";
 import { NotFoundPage } from "./NotFound";
+
+type Loaded = { slug: string; lesson?: AnyLesson; error?: string };
+
+/** Lazy-loads a lesson module (one chunk per lesson) and exposes loading / error state. */
+function LazyLesson({ slug }: { slug: string }) {
+  const [state, setState] = useState<Loaded>();
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadLesson(slug).then(
+      (lesson) => !cancelled && setState({ slug, lesson }),
+      (e: unknown) => !cancelled && setState({ slug, error: e instanceof Error ? e.message : "Could not load this lesson." }),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, attempt]);
+
+  if (state?.slug === slug && state.lesson) return <LessonWorkspace key={slug} lesson={state.lesson} />;
+  if (state?.slug === slug && state.error)
+    return (
+      <div role="alert" className="grid h-full place-items-center p-6 text-center">
+        <div>
+          <p className="font-semibold">This lesson could not be loaded.</p>
+          <p className="mt-1 text-sm text-muted">{state.error}</p>
+          <button
+            onClick={() => {
+              setState(undefined);
+              setAttempt((a) => a + 1);
+            }}
+            className="mt-3 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-on-primary hover:brightness-110"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  return (
+    <div className="grid h-full place-items-center text-sm text-muted" role="status">
+      Loading lesson…
+    </div>
+  );
+}
 
 export function LessonPage() {
   const { slug } = useParams();
@@ -14,8 +59,7 @@ export function LessonPage() {
   const setSearch = useUI((s) => s.setSearch);
 
   if (!topic) return <NotFoundPage />;
-  const lesson = getLesson(topic.slug);
-  if (lesson) return <LessonWorkspace lesson={lesson} />;
+  if (hasLesson(topic.slug)) return <LazyLesson slug={topic.slug} />;
   const { prev, next } = getNeighbors(topic.slug);
 
   return (

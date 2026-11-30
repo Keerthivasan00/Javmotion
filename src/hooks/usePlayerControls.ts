@@ -1,7 +1,8 @@
 import { useEffect } from "react";
-import { BASE_STEP_MS, usePlayer } from "../store/player";
+import { stepMs } from "../engine/timing";
+import { usePlayer } from "../store/player";
 
-/** Autoplay clock: while `playing`, advance one step every 700ms / speed. */
+/** Autoplay clock: each step stays for its own animation time (700ms plain, longer for moves) / speed. */
 export function useAutoplay() {
   const playing = usePlayer((s) => s.playing);
   const speed = usePlayer((s) => s.speed);
@@ -9,7 +10,7 @@ export function useAutoplay() {
 
   useEffect(() => {
     if (!playing) return;
-    const id = window.setTimeout(() => usePlayer.getState().next(), BASE_STEP_MS / speed);
+    const id = window.setTimeout(() => usePlayer.getState().next(), stepMs(usePlayer.getState().steps[index]) / speed);
     return () => window.clearTimeout(id);
     // `index` re-arms the timer after every step, so each step gets its full time slot.
   }, [playing, speed, index]);

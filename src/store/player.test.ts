@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { getLesson } from "../lessons";
+import { bubbleSort } from "../lessons/bubbleSort";
 import { usePlayer } from "./player";
 
-const lesson = getLesson("sum-of-array")!;
+const lesson = bubbleSort;
 const s = () => usePlayer.getState();
 
 beforeEach(() => s().load(lesson));
@@ -58,9 +58,9 @@ describe("player store", () => {
 
   it("Run with good input replaces the trace and resets to step 0", () => {
     s().setIndex(3);
-    expect(s().run("1, 2")).toBe(true);
+    expect(s().run("2, 1")).toBe(true);
     expect(s().index).toBe(0);
     expect(s().error).toBeNull();
-    expect(s().steps).toHaveLength(2 * 2 + 4);
+    expect(s().steps).toHaveLength(bubbleSort.trace([2, 1]).length);
   });
 });

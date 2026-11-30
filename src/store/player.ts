@@ -5,9 +5,6 @@ import type { AnyLesson } from "../lessons";
 export const SPEEDS = [0.5, 1, 1.5, 2] as const;
 export type Speed = (typeof SPEEDS)[number];
 
-/** Base time one step stays on screen at 1x (brief section 5). */
-export const BASE_STEP_MS = 700;
-
 interface PlayerState {
   lesson: AnyLesson | null;
   steps: Step[];

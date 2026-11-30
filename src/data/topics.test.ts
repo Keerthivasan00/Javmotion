@@ -12,7 +12,7 @@ describe("topic registry", () => {
     for (const s of slugs) expect(s).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
   });
   it("covers every topic in section 7", () => {
-    expect(topics).toHaveLength(87);
+    expect(topics).toHaveLength(86);
   });
   it("ready topics and registered lessons match exactly", () => {
     const ready = topics.filter((t) => t.status === "ready").map((t) => t.slug).sort();

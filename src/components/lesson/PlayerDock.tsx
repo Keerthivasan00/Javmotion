@@ -95,7 +95,7 @@ function InputRow({ lesson }: { lesson: AnyLesson }) {
           className={`h-10 min-w-0 flex-1 basis-40 rounded-lg border bg-surface px-3 font-mono text-sm outline-none transition focus:shadow-glow ${
             error ? "border-error" : "border-border focus:border-accent"
           }`}
-          placeholder="e.g. 4, 7, 1, 9"
+          placeholder={lesson.inputHint ?? "e.g. 4, 7, 1, 9"}
         />
         <button
           type="submit"

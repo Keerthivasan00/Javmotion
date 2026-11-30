@@ -6,7 +6,7 @@ import { useAutoplay, usePlayerShortcuts } from "../../hooks/usePlayerControls";
 import { readString, writeString } from "../../lib/storage";
 import { usePlayer } from "../../store/player";
 import { useUI } from "../../store/ui";
-import { AnimationPlaceholder } from "./AnimationPlaceholder";
+import { AnimationPanel } from "../anim/AnimationPanel";
 import { CodeView } from "./CodeView";
 import { ConceptPanel } from "./ConceptPanel";
 import { LessonHeader } from "./LessonHeader";
@@ -63,15 +63,15 @@ function DesktopLayout({ lesson }: { lesson: AnyLesson }) {
                 defaultLayout={right.defaultLayout}
                 onLayoutChanged={right.onLayoutChanged}
               >
-                <Panel id="animation" defaultSize="62%" minSize="30%">
+                <Panel id="animation" defaultSize="72%" minSize="30%">
                   <div className="h-full pb-2">
-                    <AnimationPlaceholder />
+                    <AnimationPanel />
                   </div>
                 </Panel>
 
                 <ResizeHandle direction="row" label="Resize animation and pseudocode panels" />
 
-                <Panel id="pseudo" defaultSize="38%" minSize="15%">
+                <Panel id="pseudo" defaultSize="28%" minSize="15%">
                   <div className="h-full pt-2">
                     <PseudoView lesson={lesson} />
                   </div>
@@ -90,8 +90,8 @@ function DesktopLayout({ lesson }: { lesson: AnyLesson }) {
 function MobileLayout({ lesson }: { lesson: AnyLesson }) {
   return (
     <div className="flex flex-col gap-3 p-3">
-      <div className="h-64">
-        <AnimationPlaceholder />
+      <div className="h-[34rem]">
+        <AnimationPanel />
       </div>
       <PlayerDock lesson={lesson} />
       <LessonHeader lesson={lesson} />
