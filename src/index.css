@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+/* ---------- Brand tokens (CSS variables) ---------- */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #071229;
+  --bg-deep: #060f24;
+  --surface: #0e1f40;
+  --surface-2: #0a1834;
+  --border: #142a57;
+  --primary: #075fe8;
+  --accent: #65b8ff;
+  --glow: rgba(148, 180, 255, 0.16);
+  --text: #e8eefb;
+  --text-muted: color-mix(in srgb, #e8eefb 65%, transparent);
+  --text-faint: color-mix(in srgb, #e8eefb 40%, transparent);
+  --on-primary: #ffffff;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f8ff;
+  --bg-deep: #e8eefb;
+  --surface: #ffffff;
+  --surface-2: #f0f4fd;
+  --border: #d6e0f5;
+  --primary: #075fe8;
+  --accent: #0b6fd6;
+  --glow: rgba(7, 95, 232, 0.14);
+  --text: #071229;
+  --text-muted: #4a5878;
+  --text-faint: color-mix(in srgb, #071229 40%, transparent);
+  --on-primary: #ffffff;
+}
+
+/* Animation semantic colors (same in both themes) */
+:root {
+  --c-active: #075fe8;
+  --c-comparing: #fcd34d;
+  --c-moved: #65b8ff;
+  --c-done: #34d399;
+  --c-error: #f87171;
+  --c-ruled: color-mix(in srgb, var(--text) 25%, transparent);
+  --p-i: #65b8ff;
+  --p-j: #c4a5ff;
+  --p-low: #34d399;
+  --p-high: #fcd34d;
+  --p-mid: #075fe8;
+}
+
+/* ---------- Tailwind tokens ---------- */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-deep: var(--bg-deep);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-glow: var(--glow);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-on-primary: var(--on-primary);
+
+  --color-active: var(--c-active);
+  --color-comparing: var(--c-comparing);
+  --color-moved: var(--c-moved);
+  --color-done: var(--c-done);
+  --color-error: var(--c-error);
+  --color-ruled: var(--c-ruled);
+
+  --color-ptr-i: var(--p-i);
+  --color-ptr-j: var(--p-j);
+  --color-ptr-low: var(--p-low);
+  --color-ptr-high: var(--p-high);
+  --color-ptr-mid: var(--p-mid);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --shadow-glow: 0 0 0 1px var(--glow), 0 0 24px var(--glow);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Thin themed scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
