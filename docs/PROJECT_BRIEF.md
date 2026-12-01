@@ -56,7 +56,7 @@ type Step = { line:string; say:string; tag:Tag; vars:Record<string,any>;
               output?:string[] };
 type Lesson = { slug; title; category; difficulty:"Easy"|"Medium"|"Hard";
   intro; notice?; complexity:{time;space;why};
-  java:[lineKey,string][];        // real, compilable Java 17
+  java:[lineKey,string][];        // real, compilable Java 21
   pseudocode:[lineKey,string][];  // plain English, same line keys
   defaultInput; presets:{label;input}[];
   parseInput(raw):{ok;value?;error?}; trace(input):Step[] };

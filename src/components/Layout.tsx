@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { Navbar } from "./Navbar";
 import { Sidebar } from "./Sidebar";
 import { SearchModal } from "./SearchModal";
+import { Toast } from "./Toast";
 
 export function Layout() {
   const { pathname } = useLocation();
@@ -28,6 +29,7 @@ export function Layout() {
         </main>
       </div>
       <SearchModal />
+      <Toast />
     </div>
   );
 }

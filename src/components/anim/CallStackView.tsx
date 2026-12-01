@@ -13,6 +13,8 @@ const MIN_NODE_W = 64;
 const NODE_H = 30;
 const X_GAP = 12;
 const Y_GAP = 40;
+/** Smallest zoom for a wide recursion tree before it falls back to horizontal scrolling (labels stay readable). */
+const MIN_TREE_SCALE = 0.6;
 
 const FRAME_LOOK: Record<CallFrame["state"], CellState> = { active: "active", waiting: "default", done: "done" };
 
@@ -105,20 +107,35 @@ function RecTree({ all, live }: { all: RecNode[]; live: RecNode[] }) {
   const { placed, w, h } = useMemo(() => layoutTree(all, nodeW), [all, nodeW]);
   const liveMap = new Map(live.map((n) => [n.id, n]));
   const PAD = 6;
+  const box = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  // Keep the running call in view when the tree is wider than its box.
+  // Shrink a tree that is wider than its box so the whole tree stays visible; scroll only below MIN_TREE_SCALE.
+  const [boxW, setBoxW] = useState(0);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    setBoxW(el.clientWidth);
+    const ro = new ResizeObserver(() => setBoxW(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const fullW = w + PAD * 2;
+  const fullH = h + PAD * 2;
+  const scale = boxW > 0 && fullW > boxW ? Math.max(MIN_TREE_SCALE, boxW / fullW) : 1;
+  // Keep the running call in view when the tree is still wider than its box.
   const active = live.find((n) => n.state === "active") ?? live[live.length - 1];
   const activeX = active ? placed.get(active.id)?.x : undefined;
   useEffect(() => {
     const el = scroller.current;
     if (!el || activeX === undefined) return;
-    el.scrollTo({ left: Math.max(0, activeX + nodeW / 2 + PAD - el.clientWidth / 2), behavior: reduced ? "auto" : "smooth" });
-  }, [activeX, nodeW, reduced]);
+    el.scrollTo({ left: Math.max(0, (activeX + nodeW / 2 + PAD) * scale - el.clientWidth / 2), behavior: reduced ? "auto" : "smooth" });
+  }, [activeX, nodeW, reduced, scale]);
   return (
-    <div className="min-w-0 max-w-full grow basis-[240px]" role="img" aria-label={`Recursion tree with ${live.length} call${live.length === 1 ? "" : "s"} so far`}>
+    <div ref={box} className="min-w-0 max-w-full grow basis-[240px]" role="img" aria-label={`Recursion tree with ${live.length} call${live.length === 1 ? "" : "s"} so far`}>
       <div className="mb-1 font-mono text-sm font-semibold text-faint">recursion tree</div>
       <div ref={scroller} className="overflow-x-auto pb-1">
-      <div className="relative" style={{ width: w + PAD * 2, height: h + PAD * 2 }}>
+      <div style={{ width: fullW * scale, height: fullH * scale }}>
+      <div className="relative origin-top-left" style={{ width: fullW, height: fullH, transform: scale < 1 ? `scale(${scale})` : undefined }}>
         <svg className="absolute left-0 top-0" width={w + PAD * 2} height={h + PAD * 2} aria-hidden="true">
           {[...placed.values()].map((n) => {
             const cur = liveMap.get(n.id);
@@ -168,6 +185,7 @@ function RecTree({ all, live }: { all: RecNode[]; live: RecNode[] }) {
             );
           })}
         </AnimatePresence>
+      </div>
       </div>
       </div>
     </div>

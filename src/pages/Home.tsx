@@ -6,7 +6,7 @@ import { usePageMeta } from "../lib/meta";
 import { useUI } from "../store/ui";
 
 const FEATURES = [
-  { icon: Braces, title: "Real Java code", text: "Every lesson is compilable Java 17 — not pseudo-code pretending to be Java." },
+  { icon: Braces, title: "Real Java code", text: "Every lesson is compilable Java 21 — not pseudo-code pretending to be Java." },
   { icon: ListOrdered, title: "One step per line", text: "We simulate the code exactly, so each executed line gets its own step, loop checks included." },
   { icon: Gauge, title: "See values change", text: "Watch variables, pointers, comparisons and swaps animate inside every loop iteration." },
 ];

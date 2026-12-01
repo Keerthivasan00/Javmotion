@@ -7,10 +7,24 @@ import { usePageMeta } from "../lib/meta";
 import { useUI } from "../store/ui";
 import { DifficultyBadge } from "../components/Badges";
 import { hasLesson, loadLesson, type AnyLesson } from "../lessons";
-import { LessonWorkspace } from "../components/lesson/LessonWorkspace";
+import type { LessonWorkspace as LessonWorkspaceType } from "../components/lesson/LessonWorkspace";
 import { NotFoundPage } from "./NotFound";
 
-type Loaded = { slug: string; lesson?: AnyLesson; error?: string };
+type Workspace = typeof LessonWorkspaceType;
+type Loaded = { slug: string; lesson?: AnyLesson; Workspace?: Workspace; error?: string };
+
+/**
+ * The workspace (renderers, prism, panels) is its own chunk, so the home page doesn't pay for it.
+ * Cached once loaded; a failed load is dropped so "Try again" re-fetches.
+ */
+let workspaceChunk: Promise<Workspace> | undefined;
+const loadWorkspace = (): Promise<Workspace> => {
+  if (!workspaceChunk) {
+    workspaceChunk = import("../components/lesson/LessonWorkspace").then((m) => m.LessonWorkspace);
+    workspaceChunk.catch(() => (workspaceChunk = undefined));
+  }
+  return workspaceChunk;
+};
 
 /** Lazy-loads a lesson module (one chunk per lesson) and exposes loading / error state. */
 function LazyLesson({ topic }: { topic: Topic }) {
@@ -25,8 +39,8 @@ function LazyLesson({ topic }: { topic: Topic }) {
 
   useEffect(() => {
     let cancelled = false;
-    loadLesson(slug).then(
-      (lesson) => !cancelled && setState({ slug, lesson }),
+    Promise.all([loadLesson(slug), loadWorkspace()]).then(
+      ([lesson, Workspace]) => !cancelled && setState({ slug, lesson, Workspace }),
       (e: unknown) => !cancelled && setState({ slug, error: e instanceof Error ? e.message : "Could not load this lesson." }),
     );
     return () => {
@@ -34,7 +48,8 @@ function LazyLesson({ topic }: { topic: Topic }) {
     };
   }, [slug, attempt]);
 
-  if (state?.slug === slug && state.lesson) return <LessonWorkspace key={slug} lesson={state.lesson} />;
+  if (state?.slug === slug && state.lesson && state.Workspace)
+    return <state.Workspace key={slug} lesson={state.lesson} />;
   if (state?.slug === slug && state.error)
     return (
       <div role="alert" className="grid h-full place-items-center p-6 text-center">
@@ -100,7 +115,7 @@ export function LessonPage() {
         </div>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
-          {["Real Java 17 code", "Step-by-step animation", "Plain-English pseudocode"].map((f) => (
+          {["Real Java 21 code", "Step-by-step animation", "Plain-English pseudocode"].map((f) => (
             <div key={f} className="rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-muted">
               {f}
             </div>

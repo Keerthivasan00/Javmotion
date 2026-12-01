@@ -25,17 +25,17 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f5f8ff;
-  --bg-deep: #e8eefb;
+  --bg: #eef2fa;
+  --bg-deep: #e2e9f6;
   --surface: #ffffff;
-  --surface-2: #f0f4fd;
-  --border: #d6e0f5;
+  --surface-2: #f7f9fe;
+  --border: #bccbe6;
   --primary: #075fe8;
   --accent: #0b6fd6;
   --glow: rgba(7, 95, 232, 0.14);
-  --text: #071229;
-  --text-muted: #4a5878;
-  --text-faint: color-mix(in srgb, #071229 58%, transparent);
+  --text: #26324d;
+  --text-muted: #5b6888;
+  --text-faint: color-mix(in srgb, #26324d 62%, transparent);
   --on-primary: #ffffff;
   --t-active: #075fe8;
   --t-comparing: #92400e;

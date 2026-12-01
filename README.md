@@ -2,12 +2,12 @@
 
 **Learn Data Structures & Algorithms in Java — step by step, animated.**
 
-JavMotion executes real, compilable Java 17 algorithms line by line and animates every variable change, loop iteration, pointer movement, comparison, swap, call-stack frame, graph traversal, DP transition, and bit operation in sync with plain-English pseudocode.
+JavMotion executes real, compilable Java 21 algorithms line by line and animates every variable change, loop iteration, pointer movement, comparison, swap, call-stack frame, graph traversal, DP transition, and bit operation in sync with plain-English pseudocode.
 
 ## Features
 
 - **86 interactive lessons** across 14 categories (Foundations, Arrays, Linked Lists, Stacks & Queues, Hashing, Trees, Heaps, Graphs, Sorting, Searching, Greedy, Backtracking, Dynamic Programming, Bits)
-- **Exact Java 17 traces** verified against real `javac` + `java` output and 50 random reference tests per lesson
+- **Exact Java 21 traces** verified against real `javac` + `java` output and 50 random reference tests per lesson
 - **15 generic animated renderers**: ArrayView, RowsView, GridView (with DP dependency arrows & formula captions), BarsView, MemoryView, IntervalsView, LinkedListView, StackView, QueueView, TreeView, HeapView, HashTableView, CallStackView (with recursion tree), GraphView (with odometer distance badges & side queue/stack/PQ), and BitsView
 - **Full playback & accessibility**: 0.5x–2x speed, step slider, custom inputs & presets, keyboard shortcuts (`←` / `→` step, `Space` play/pause, `R` reset, `Ctrl+K` search), dark/light themes, resizable panels, and mobile layout
 
@@ -18,7 +18,7 @@ JavMotion executes real, compilable Java 17 algorithms line by line and animates
 ### Prerequisites
 
 - **Node.js 18+** and **npm**
-- *(Optional, for running Java compilation verification tests)* **JDK 17+** (`javac` and `java` on `PATH`)
+- *(Optional, for running Java compilation verification tests)* **JDK 21+** (`javac` and `java` on `PATH`)
 
 ### Local development
 
@@ -32,7 +32,7 @@ Open the URL printed by Vite (typically `http://localhost:5173`).
 ### Tests & production build
 
 ```bash
-# Run the full test suite (all Vitest unit/reference/Java 17 tests)
+# Run the full test suite (all Vitest unit/reference/Java 21 tests)
 npm test
 
 # Type-check and build dist/
@@ -188,4 +188,4 @@ npm test
 npm run build
 ```
 
-`registry.test.ts` and `java.test.ts` will automatically pick up the new lesson, verify every preset and pseudocode key, and compile & run the Java 17 source against `trace()` output.
+`registry.test.ts` and `java.test.ts` will automatically pick up the new lesson, verify every preset and pseudocode key, and compile & run the Java 21 source against `trace()` output.

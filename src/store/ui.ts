@@ -13,6 +13,10 @@ interface UIState {
   searchOpen: boolean;
   collapsed: Record<string, boolean>;
   completed: string[];
+  /** Short notice pill under the navbar; `id` changes on every call so repeats re-animate. */
+  toast: { id: number; text: string } | null;
+  showToast: (text: string) => void;
+  hideToast: () => void;
   toggleSidebar: () => void;
   setDrawer: (v: boolean) => void;
   setSearch: (v: boolean) => void;
@@ -27,6 +31,10 @@ export const useUI = create<UIState>((set, get) => ({
   searchOpen: false,
   collapsed: readJSON<Record<string, boolean>>(COLLAPSED_KEY, {}),
   completed: readJSON<string[]>(DONE_KEY, []),
+  toast: null,
+
+  showToast: (text) => set((s) => ({ toast: { id: (s.toast?.id ?? 0) + 1, text } })),
+  hideToast: () => set({ toast: null }),
 
   toggleSidebar: () => {
     const v = !get().sidebarOpen;

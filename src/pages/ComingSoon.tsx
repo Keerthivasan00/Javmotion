@@ -64,7 +64,7 @@ export function ComingSoonPage({ id }: { id: keyof typeof SOON_PAGES }) {
           to="/"
           className="mt-8 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:brightness-110 hover:shadow-glow"
         >
-          <ArrowLeft size={16} /> Back to Coding
+          <ArrowLeft size={16} /> Back to Learn
         </Link>
       </motion.div>
     </div>

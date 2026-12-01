@@ -86,19 +86,19 @@ function LessonNav({ slug }: { slug: string }) {
 }
 
 function DesktopLayout({ lesson }: { lesson: AnyLesson }) {
-  const main = useDefaultLayout({ id: "javmotion:lesson:main:v2", storage: safeStorage });
+  const main = useDefaultLayout({ id: "javmotion:lesson:main:v3", storage: safeStorage });
   const left = useDefaultLayout({ id: "javmotion:lesson:left:v2", storage: safeStorage });
 
   return (
     <div className="absolute inset-0 p-3">
       <Group
         orientation="horizontal"
-        id="javmotion:lesson:main:v2"
+        id="javmotion:lesson:main:v3"
         defaultLayout={main.defaultLayout}
         onLayoutChanged={main.onLayoutChanged}
         className="h-full"
       >
-        <Panel id="left" defaultSize="50%" minSize="30%">
+        <Panel id="left" defaultSize="40%" minSize="28%">
           <div className="flex h-full min-h-0 flex-col gap-2 pr-2">
             <div className="max-h-[40%] shrink-0 overflow-y-auto">
               <LessonHeader lesson={lesson} compact />
@@ -130,7 +130,7 @@ function DesktopLayout({ lesson }: { lesson: AnyLesson }) {
 
         <ResizeHandle direction="col" label="Resize lesson and animation panels" />
 
-        <Panel id="right" defaultSize="50%" minSize="30%">
+        <Panel id="right" defaultSize="60%" minSize="35%">
           <div className="flex h-full min-h-0 flex-col gap-2 pl-2">
             <div className="min-h-0 flex-1">
               <AnimationPanel />

@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown, ChevronRight, X } from "lucide-react";
 import { categories, getTopic, topics } from "../data/topics";
-import { TABS, isTabActive } from "../data/tabs";
+import { TABS, isTabActive, soonMessage } from "../data/tabs";
 import { useUI } from "../store/ui";
 import { SoonBadge } from "./Badges";
 import { Logo } from "./Logo";
@@ -118,7 +118,7 @@ function TopicList({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function Sidebar() {
-  const { sidebarOpen, drawerOpen, setDrawer } = useUI();
+  const { sidebarOpen, drawerOpen, setDrawer, showToast } = useUI();
   const { pathname } = useLocation();
   const [hovered, setHovered] = useState(false);
   const closeTimer = useRef<number | undefined>(undefined);
@@ -230,16 +230,23 @@ export function Sidebar() {
               <div className="flex flex-wrap gap-1.5 px-3 pb-2">
                 {TABS.map((t) => {
                   const on = isTabActive(t, pathname);
-                  return (
-                    <Link
-                      key={t.label}
-                      to={t.to}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
-                        on ? "bg-primary/15 text-accent" : "bg-surface text-muted"
-                      }`}
-                    >
+                  const Icon = t.icon;
+                  const cls = `flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                    on ? "bg-primary text-on-primary" : "bg-surface text-muted"
+                  }`;
+                  const body = (
+                    <>
+                      <Icon size={14} />
                       {t.label}
-                      {t.soon && <span className="ml-1 text-faint">· soon</span>}
+                    </>
+                  );
+                  return t.soon && !on ? (
+                    <button key={t.label} type="button" className={cls} onClick={() => showToast(soonMessage(t))}>
+                      {body}
+                    </button>
+                  ) : (
+                    <Link key={t.label} to={t.to} className={cls}>
+                      {body}
                     </Link>
                   );
                 })}
