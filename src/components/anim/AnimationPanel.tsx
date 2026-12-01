@@ -11,6 +11,9 @@ import { StackView } from "./StackView";
 import { TreeView } from "./TreeView";
 import { HeapView } from "./HeapView";
 import { HashTableView } from "./HashTableView";
+import { CallStackView } from "./CallStackView";
+import { GraphView } from "./GraphView";
+import { BitsView } from "./BitsView";
 import { MemoryView } from "./MemoryView";
 import { RowsView } from "./RowsView";
 import { ChangesLog, OutputConsole } from "./InfoPanels";
@@ -47,6 +50,12 @@ function Stage() {
       return <HeapView />;
     case "hash":
       return <HashTableView />;
+    case "calls":
+      return <CallStackView />;
+    case "graph":
+      return <GraphView />;
+    case "bits":
+      return <BitsView />;
     default:
       return null;
   }
@@ -83,7 +92,7 @@ export function AnimationPanel() {
               <LoopTracker />
               <WatchPanel />
             </div>
-            <div className="flex flex-1 items-center justify-center">
+            <div className="flex min-w-0 w-full flex-1 items-center justify-center">
               <StageSpace.Provider value={space}>
                 <Stage />
               </StageSpace.Provider>

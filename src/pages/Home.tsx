@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { Braces, Gauge, ListOrdered, Play, Search } from "lucide-react";
 import { categories, topics } from "../data/topics";
+import { usePageMeta } from "../lib/meta";
 import { useUI } from "../store/ui";
 
 const FEATURES = [
@@ -11,6 +12,7 @@ const FEATURES = [
 ];
 
 export function HomePage() {
+  usePageMeta();
   const setSearch = useUI((s) => s.setSearch);
   const first = topics[0];
 

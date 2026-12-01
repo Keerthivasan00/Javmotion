@@ -59,7 +59,7 @@ export function OutputConsole() {
       <div ref={box_} className="min-h-[6.5rem] max-h-[6.5rem] overflow-y-auto rounded-md bg-bg-deep px-2 py-1 font-mono text-sm" aria-live="polite">
         <AnimatePresence initial={false}>
           {lines.map((l, k) => (
-            <motion.div key={`${k}-${l}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: t(0.3) }} className="leading-5 text-done">
+            <motion.div key={`${k}-${l}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: t(0.3) }} className="leading-5 text-done-text">
               <span className="select-none text-faint">&gt; </span>
               {l}
             </motion.div>

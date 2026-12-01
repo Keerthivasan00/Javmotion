@@ -4,7 +4,7 @@ import { SPEEDS, usePlayer, type Speed } from "../../store/player";
 import type { AnyLesson } from "../../lessons";
 
 const btn =
-  "grid h-10 w-10 place-items-center rounded-lg border border-border bg-surface text-muted transition hover:text-text hover:shadow-glow disabled:opacity-40 disabled:hover:shadow-none disabled:hover:text-muted";
+  "grid h-8 w-8 place-items-center rounded-lg border border-border bg-surface text-muted transition hover:text-text hover:shadow-glow disabled:opacity-40 disabled:hover:shadow-none disabled:hover:text-muted";
 
 function SpeedMenu() {
   const speed = usePlayer((s) => s.speed);
@@ -31,7 +31,7 @@ function SpeedMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Playback speed ${speed}x`}
-        className="flex h-10 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-sm font-semibold text-muted transition hover:text-text hover:shadow-glow"
+        className="flex h-8 items-center gap-1 rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-muted transition hover:text-text hover:shadow-glow"
       >
         <Zap size={14} aria-hidden="true" />
         {speed}x
@@ -75,13 +75,13 @@ function InputRow({ lesson }: { lesson: AnyLesson }) {
   return (
     <div>
       <form
-        className="flex flex-wrap items-center gap-2"
+        className="flex flex-wrap items-center gap-1.5"
         onSubmit={(e) => {
           e.preventDefault();
           run();
         }}
       >
-        <label htmlFor="lesson-input" className="text-sm font-medium text-muted">
+        <label htmlFor="lesson-input" className="text-xs font-medium text-muted">
           Input
         </label>
         <input
@@ -92,16 +92,16 @@ function InputRow({ lesson }: { lesson: AnyLesson }) {
           autoComplete="off"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "lesson-input-error" : undefined}
-          className={`h-10 min-w-0 flex-1 basis-40 rounded-lg border bg-surface px-3 font-mono text-sm outline-none transition focus:shadow-glow ${
+          className={`h-8 min-w-0 flex-1 basis-40 rounded-lg border bg-surface px-2.5 font-mono text-sm outline-none transition focus:shadow-glow ${
             error ? "border-error" : "border-border focus:border-accent"
           }`}
           placeholder={lesson.inputHint ?? "e.g. 4, 7, 1, 9"}
         />
         <button
           type="submit"
-          className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition hover:brightness-110 hover:shadow-glow"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-on-primary transition hover:brightness-110 hover:shadow-glow"
         >
-          <Play size={14} aria-hidden="true" /> Run
+          <Play size={13} aria-hidden="true" /> Run
         </button>
         <div className="flex w-full flex-wrap items-center gap-1.5" role="group" aria-label="Preset inputs">
           <span className="text-xs text-faint">Presets:</span>
@@ -111,15 +111,19 @@ function InputRow({ lesson }: { lesson: AnyLesson }) {
               key={p.label}
               onClick={() => run(p.input)}
               title={p.input}
-              className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-muted transition hover:border-accent/60 hover:text-text"
+              className="rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] leading-4 text-muted transition hover:border-accent/60 hover:text-text"
             >
               {p.label}
             </button>
           ))}
+          <span className="ml-auto hidden text-[11px] text-faint md:inline">
+            <kbd className="font-mono">←</kbd> <kbd className="font-mono">→</kbd> step · <kbd className="font-mono">Space</kbd> play ·{" "}
+            <kbd className="font-mono">R</kbd> reset
+          </span>
         </div>
       </form>
       {error && (
-        <p id="lesson-input-error" role="alert" className="mt-2 text-sm text-error">
+        <p id="lesson-input-error" role="alert" className="mt-1.5 text-sm text-error-text">
           {error}
         </p>
       )}
@@ -135,21 +139,21 @@ function Controls() {
   const last = Math.max(total - 1, 0);
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-1.5">
       <button className={btn} onClick={reset} aria-label="Reset (R)" title="Reset (R)" disabled={total === 0}>
-        <RotateCcw size={18} />
+        <RotateCcw size={15} />
       </button>
       <button className={btn} onClick={back} aria-label="Back (←)" title="Back (←)" disabled={index <= 0}>
-        <SkipBack size={18} />
+        <SkipBack size={15} />
       </button>
       <button
         onClick={togglePlay}
         disabled={total === 0}
         aria-label={playing ? "Pause (Space)" : "Play (Space)"}
         title={playing ? "Pause (Space)" : "Play (Space)"}
-        className="grid h-10 w-12 place-items-center rounded-lg bg-primary text-on-primary shadow-glow transition hover:brightness-110 disabled:opacity-40"
+        className="grid h-8 w-10 place-items-center rounded-lg bg-primary text-on-primary shadow-glow transition hover:brightness-110 disabled:opacity-40"
       >
-        {playing ? <Pause size={20} /> : <Play size={20} />}
+        {playing ? <Pause size={16} /> : <Play size={16} />}
       </button>
       <button
         className={btn}
@@ -161,7 +165,7 @@ function Controls() {
         title="Next (→)"
         disabled={index >= last}
       >
-        <SkipForward size={18} />
+        <SkipForward size={15} />
       </button>
 
       <SpeedMenu />
@@ -177,7 +181,7 @@ function Controls() {
         disabled={total === 0}
         className="h-2 min-w-32 flex-1 cursor-pointer accent-accent"
       />
-      <span className="min-w-24 text-right font-mono text-sm tabular-nums text-muted">
+      <span className="min-w-20 text-right font-mono text-xs tabular-nums text-muted">
         Step {total ? index + 1 : 0} / {total}
       </span>
     </div>
@@ -186,14 +190,10 @@ function Controls() {
 
 export function PlayerDock({ lesson, className = "" }: { lesson: AnyLesson; className?: string }) {
   return (
-    <div className={`space-y-3 rounded-xl border border-border bg-surface p-3 ${className}`}>
+    <div className={`space-y-2 rounded-xl border border-border bg-surface px-3 py-2 ${className}`}>
       <InputRow lesson={lesson} />
       <div className="h-px bg-border" />
       <Controls />
-      <p className="hidden text-xs text-faint md:block">
-        Shortcuts: <kbd className="font-mono">←</kbd> <kbd className="font-mono">→</kbd> step ·{" "}
-        <kbd className="font-mono">Space</kbd> play/pause · <kbd className="font-mono">R</kbd> reset
-      </p>
     </div>
   );
 }

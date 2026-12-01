@@ -32,6 +32,9 @@ export type Op =
 /** Persistent look of an array cell (comparing / moved are transient, derived from `ops`). */
 export type CellState = "default" | "active" | "done" | "ruled" | "error";
 
+/** Extended look including explicit comparing / frontier states (used by GraphView and BitsView). */
+export type VisualLook = CellState | "comparing" | "moved";
+
 /** One array element. `id` is stable for the whole trace; it never changes when the value moves. */
 export type ArrayCell = { id: string; value: number };
 
@@ -84,7 +87,23 @@ export type RowsVisual = { kind: "rows"; rows: Row[]; buckets?: Bucket[] };
 export type GridCell = { value: number | string | null; state?: CellState; order?: number };
 
 /** A 2D table. `row`/`col` is the cell being visited; `markRow`/`markCol` tint a whole row / column. */
-export type GridVisual = { kind: "grid"; cells: GridCell[][]; row?: number; col?: number; markRow?: number; markCol?: number };
+export type GridVisual = {
+  kind: "grid";
+  cells: GridCell[][];
+  row?: number;
+  col?: number;
+  markRow?: number;
+  markCol?: number;
+  /** Header texts instead of the plain indexes (e.g. the letters of a string, or "item 2"). */
+  rowLabels?: string[];
+  colLabels?: string[];
+  /** DP: the cells the visited cell (`row`/`col`) is computed from. They get an arrow into it and a "moved" outline. */
+  deps?: { row: number; col: number }[];
+  /** Formula / explanation shown under the table, e.g. `dp[3] = dp[2] + dp[1] = 3`. */
+  caption?: string;
+  /** Recursion depth: the active calls of a backtracking search, outermost first, shown beside the table. */
+  stack?: string[];
+};
 
 export type Bar = { id: string; label: string; formula: string; value: number | null };
 /** Bars whose length is the number of steps an algorithm needs for input size `n`. */
@@ -212,8 +231,101 @@ export type HashTableV = { id: string; label: string; buckets: HashEntryV[][]; m
 /** Hash tables with their chains. `calc` is the index calculation, e.g. `hash("cat") % 8 = 98262 % 8 = 6`. */
 export type HashVisual = { kind: "hash"; tables: HashTableV[]; calc?: string; stats?: string; strips: Strip[]; note?: string };
 
+/** One call on the call stack. `vars` are its parameters and local variables; `got` is a value that just came back from a callee. */
+export type CallFrame = {
+  id: string;
+  title: string;
+  vars: { name: string; value: number | string }[];
+  state: "active" | "waiting" | "done";
+  /** Small caption, e.g. `returns 6`. */
+  status?: string;
+  /** Value that just returned from the callee, e.g. `← fib(1) returned 1`. */
+  got?: string;
+};
+
+/** One call of the recursion tree. `hit` = answered from the cache without recursing. */
+export type RecNode = { id: string; label: string; parent: string | null; state?: CellState; ret?: number | string; hit?: boolean };
+
+/** The call stack (bottom → top in `frames`), optionally with the recursion tree growing beside it and a few strips (arrays, memo tables). */
+export type CallsVisual = { kind: "calls"; frames: CallFrame[]; tree: RecNode[]; showTree: boolean; strips: Strip[]; note?: string };
+
+/** One vertex of a graph. `dist` is shown in an odometer badge attached to the vertex. */
+export type GraphNodeV = {
+  id: string;
+  label: string;
+  state?: VisualLook;
+  dist?: number | string;
+  sub?: string;
+  order?: number;
+};
+
+/** One edge of a graph. */
+export type GraphEdgeV = {
+  id: string;
+  from: string;
+  to: string;
+  weight?: number;
+  directed?: boolean;
+  state?: VisualLook;
+};
+
+export type GraphSide = {
+  title: string;
+  items: { id: string; label: string; sub?: string; state?: VisualLook }[];
+};
+
+export type GraphMatrix = {
+  title?: string;
+  labels: string[];
+  cells: GridCell[][];
+  row?: number;
+  col?: number;
+  markRow?: number;
+  markCol?: number;
+};
+
+export type GraphAdjList = {
+  title?: string;
+  rows: { node: string; state?: CellState; neighbors: { label: string; state?: CellState }[] }[];
+};
+
+/** Graphs, Union-Find forests, and adjacency/distance views. */
+export type GraphVisual = {
+  kind: "graph";
+  layout?: "auto" | "circle" | "dag" | "forest";
+  nodes: GraphNodeV[];
+  edges: GraphEdgeV[];
+  tags?: Record<string, string>;
+  side?: GraphSide;
+  matrix?: GraphMatrix;
+  adjList?: GraphAdjList;
+  strips?: Strip[];
+  note?: string;
+};
+
+/** One row of bits (MSB → LSB). */
+export type BitsRow = {
+  id: string;
+  label: string;
+  bits: (0 | 1)[];
+  states?: VisualLook[];
+  decimal?: number | string;
+  op?: string;
+  shift?: { dir: "left" | "right"; amount: number };
+};
+
+/** Binary digits, masks, bitwise ops and shifts. */
+export type BitsVisual = {
+  kind: "bits";
+  width: number;
+  rows: BitsRow[];
+  focusBits?: number[];
+  pointers?: Record<string, number>;
+  caption?: string;
+};
+
 /** What the renderers draw. Each renderer phase adds its own member to this union. */
-export type VisualState = ArrayVisual | RowsVisual | GridVisual | BarsVisual | MemoryVisual | IntervalsVisual | LinkedListVisual | StackVisual | QueueVisual | TreeVisual | HeapVisual | HashVisual;
+export type VisualState = ArrayVisual | RowsVisual | GridVisual | BarsVisual | MemoryVisual | IntervalsVisual | LinkedListVisual | StackVisual | QueueVisual | TreeVisual | HeapVisual | HashVisual | CallsVisual | GraphVisual | BitsVisual;
 
 export type Step = {
   /** Line key shared by `java` and `pseudocode`. */

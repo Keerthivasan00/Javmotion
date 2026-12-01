@@ -5,14 +5,14 @@ import type { AnyLesson } from "../../lessons";
 import { usePlayer } from "../../store/player";
 
 /** Tag → semantic animation color (brief section 2). */
-const TAG_COLOR: Record<Tag, string> = {
-  CONCEPT: "var(--accent)",
-  LOOP: "var(--c-active)",
-  COMPARE: "var(--c-comparing)",
-  SWAP: "var(--c-moved)",
-  UPDATE: "var(--c-moved)",
-  NOTICE: "var(--c-comparing)",
-  RESULT: "var(--c-done)",
+const TAG_COLOR: Record<Tag, { text: string; border: string }> = {
+  CONCEPT: { text: "var(--accent)", border: "var(--accent)" },
+  LOOP: { text: "var(--t-active)", border: "var(--c-active)" },
+  COMPARE: { text: "var(--t-comparing)", border: "var(--c-comparing)" },
+  SWAP: { text: "var(--t-moved)", border: "var(--c-moved)" },
+  UPDATE: { text: "var(--t-moved)", border: "var(--c-moved)" },
+  NOTICE: { text: "var(--t-comparing)", border: "var(--c-comparing)" },
+  RESULT: { text: "var(--t-done)", border: "var(--c-done)" },
 };
 
 export function TagChip({ tag }: { tag: Tag }) {
@@ -20,10 +20,40 @@ export function TagChip({ tag }: { tag: Tag }) {
   return (
     <span
       className="rounded-md border px-2 py-0.5 text-xs font-bold tracking-wider"
-      style={{ color: c, borderColor: `color-mix(in srgb, ${c} 45%, transparent)`, background: `color-mix(in srgb, ${c} 14%, transparent)` }}
+      style={{ color: c.text, borderColor: `color-mix(in srgb, ${c.border} 50%, transparent)`, background: `color-mix(in srgb, ${c.border} 14%, transparent)` }}
     >
       {tag}
     </span>
+  );
+}
+
+/** Compact step explanation strip designed to sit right inside the Java Code panel. */
+export function StepBanner() {
+  const step = usePlayer((s) => s.steps[s.index]);
+  const index = usePlayer((s) => s.index);
+
+  return (
+    <div aria-label="What this step does" className="shrink-0 border-b border-border bg-surface/90 px-3 py-2">
+      {step ? (
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.14 }}
+            className="flex items-start gap-2"
+          >
+            <span className="shrink-0 pt-0.5">
+              <TagChip tag={step.tag} />
+            </span>
+            <p className="text-sm leading-snug text-text">{step.say}</p>
+          </motion.div>
+        </AnimatePresence>
+      ) : (
+        <p className="text-xs text-muted">Fix the input above and press Run to start.</p>
+      )}
+    </div>
   );
 }
 
@@ -55,19 +85,19 @@ function StepCard() {
 }
 
 /** Lesson intro, the "notice" box and the complexity explanation. */
-function About({ lesson }: { lesson: AnyLesson }) {
+export function About({ lesson, defaultOpen = true }: { lesson: AnyLesson; defaultOpen?: boolean }) {
   return (
-    <details open className="group rounded-xl border border-border bg-surface-2 p-3">
+    <details open={defaultOpen} className="group rounded-xl border border-border bg-surface-2 px-3 py-2">
       <summary className="cursor-pointer select-none text-xs font-semibold uppercase tracking-wider text-faint">
         About this lesson
       </summary>
       <div className="mt-2 space-y-3">
         <p className="text-sm leading-relaxed text-muted">{lesson.intro}</p>
         {lesson.notice && (
-          <aside className="flex gap-3 rounded-lg border border-comparing/40 bg-comparing/10 p-3 text-sm">
-            <Lightbulb size={18} className="mt-0.5 shrink-0 text-comparing" aria-hidden="true" />
+          <aside className="flex gap-3 rounded-lg border border-comparing/50 bg-comparing/12 p-3 text-sm">
+            <Lightbulb size={18} className="mt-0.5 shrink-0 text-comparing-text" aria-hidden="true" />
             <p className="leading-relaxed">
-              <strong className="text-comparing">Notice: </strong>
+              <strong className="text-comparing-text">Notice: </strong>
               {lesson.notice}
             </p>
           </aside>

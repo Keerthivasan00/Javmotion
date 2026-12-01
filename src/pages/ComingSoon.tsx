@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { ArrowLeft, Dumbbell, FileText, Trophy, type LucideIcon } from "lucide-react";
+import { usePageMeta } from "../lib/meta";
 
 export interface SoonConfig {
   title: string;
@@ -32,6 +33,7 @@ export const SOON_PAGES: Record<string, SoonConfig> = {
 
 export function ComingSoonPage({ id }: { id: keyof typeof SOON_PAGES }) {
   const cfg = SOON_PAGES[id];
+  usePageMeta(`${cfg.title} — JavMotion`, cfg.blurb);
   const Icon = cfg.icon;
   return (
     <div className="relative grid min-h-full place-items-center px-4 py-16">

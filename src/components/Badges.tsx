@@ -1,9 +1,9 @@
 import type { Difficulty } from "../data/topics";
 
 const DIFF: Record<Difficulty, string> = {
-  Easy: "text-done border-done/40 bg-done/10",
-  Medium: "text-comparing border-comparing/40 bg-comparing/10",
-  Hard: "text-error border-error/40 bg-error/10",
+  Easy: "text-done-text border-done/45 bg-done/12",
+  Medium: "text-comparing-text border-comparing/55 bg-comparing/15",
+  Hard: "text-error-text border-error/45 bg-error/12",
 };
 
 export function DifficultyBadge({ level }: { level: Difficulty }) {

@@ -9,20 +9,26 @@ import { useStageHeight } from "./stageSpace";
 
 const PAD = 14;
 
-type Stats = { width: number; depth: number; tagStack: number; sub: boolean };
+type Stats = { width: number; depth: number; tagStack: number; sub: boolean; subLen: number };
 
 function statsOf(steps: Step[]): Stats {
   const trees = steps.map((s) => s.visual).filter((v): v is TreeVisual => v.kind === "tree");
   const { width, depth } = traceExtent(trees);
   let tagStack = 1;
   let sub = false;
+  let subLen = 0;
   for (const v of trees) {
     const per = new Map<string, number>();
     for (const id of Object.values(v.tags)) per.set(id, (per.get(id) ?? 0) + 1);
     tagStack = Math.max(tagStack, ...per.values());
-    if (v.nodes.some((n) => n.sub)) sub = true;
+    for (const n of v.nodes) {
+      if (n.sub) {
+        sub = true;
+        subLen = Math.max(subLen, n.sub.length);
+      }
+    }
   }
-  return { width, depth, tagStack, sub };
+  return { width, depth, tagStack, sub, subLen };
 }
 
 /** Binary trees, tries and segment trees: nodes slide to their new place when the shape changes, edges can be highlighted. */
@@ -49,7 +55,8 @@ export function TreeView() {
   const v: TreeVisual = step.visual;
 
   const layout = layoutTree(v);
-  const pitchX = Math.max(46, Math.min(74, Math.floor(((width || 560) - 2 * PAD) / st.width)));
+  const minPitchX = st.subLen > 4 ? Math.min(88, Math.ceil(st.subLen * 7.8) + 8) : 46;
+  const pitchX = Math.max(minPitchX, Math.min(Math.max(74, minPitchX), Math.floor(((width || 560) - 2 * PAD) / st.width)));
   const tagZone = TAG_H + 8;
   // shrink the rows when the panel is short, so a deep tree fits without scrolling
   const roomY = stageH > 0 ? stageH - (v.strips.length ? 64 * v.strips.length : 0) - 34 - tagZone - NODE_R * 2 - (st.sub ? 22 : 8) : Infinity;

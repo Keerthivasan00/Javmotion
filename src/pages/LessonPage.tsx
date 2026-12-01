@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Hammer, Search } from "lucide-react";
-import { getNeighbors, getTopic } from "../data/topics";
+import { getNeighbors, getTopic, type Topic } from "../data/topics";
+import { usePageMeta } from "../lib/meta";
 import { useUI } from "../store/ui";
 import { DifficultyBadge } from "../components/Badges";
 import { hasLesson, loadLesson, type AnyLesson } from "../lessons";
@@ -12,9 +13,15 @@ import { NotFoundPage } from "./NotFound";
 type Loaded = { slug: string; lesson?: AnyLesson; error?: string };
 
 /** Lazy-loads a lesson module (one chunk per lesson) and exposes loading / error state. */
-function LazyLesson({ slug }: { slug: string }) {
+function LazyLesson({ topic }: { topic: Topic }) {
+  const { slug } = topic;
   const [state, setState] = useState<Loaded>();
   const [attempt, setAttempt] = useState(0);
+  const loaded = state?.slug === slug ? state.lesson : undefined;
+  usePageMeta(
+    `${loaded?.title ?? topic.title} in Java — JavMotion`,
+    loaded?.intro ?? `Interactive step-by-step Java animation for ${topic.title} (${topic.category}).`,
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -59,7 +66,7 @@ export function LessonPage() {
   const setSearch = useUI((s) => s.setSearch);
 
   if (!topic) return <NotFoundPage />;
-  if (hasLesson(topic.slug)) return <LazyLesson slug={topic.slug} />;
+  if (hasLesson(topic.slug)) return <LazyLesson topic={topic} />;
   const { prev, next } = getNeighbors(topic.slug);
 
   return (

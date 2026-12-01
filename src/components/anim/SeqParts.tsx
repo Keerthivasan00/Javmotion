@@ -14,32 +14,59 @@ export function pointerLabels(steps: { visual: { kind: string; strips?: Strip[] 
   return out;
 }
 
+/** Names that share one slot are written on one tag when that is short ("i·j"), else stacked on top of each other. */
+const joinable = (names: string[]) => names.join("·").length <= 4;
+
+/** For every strip label: how many tag rows its pointers need at most over the whole trace (0 = no pointers). */
+export function pointerRows(steps: { visual: { kind: string; strips?: Strip[] } }[]): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const s of steps)
+    for (const st of s.visual.strips ?? []) {
+      const groups = new Map<number, string[]>();
+      for (const [name, slot] of Object.entries(st.pointers)) groups.set(slot, [...(groups.get(slot) ?? []), name]);
+      let rows = groups.size ? 1 : 0;
+      for (const names of groups.values()) if (!joinable(names)) rows = Math.max(rows, names.length);
+      out.set(st.label, Math.max(out.get(st.label) ?? 0, rows));
+    }
+  return out;
+}
+
 /** A small labelled row of cells (input string, input array, result array) with pointer tags above it. */
-export function StripView({ strip, pointerRow }: { strip: Strip; pointerRow: boolean }) {
+export function StripView({ strip, pointerRow, rows }: { strip: Strip; pointerRow: boolean; /** Tag rows to reserve (from `pointerRows`); without it, names sharing a slot are always joined. */ rows?: number }) {
   const { t } = useTiming();
   const groups = new Map<number, string[]>();
   for (const [name, slot] of Object.entries(strip.pointers)) groups.set(slot, [...(groups.get(slot) ?? []), name]);
-  const top = pointerRow ? 24 : 0;
+  const stack = rows !== undefined;
+  const top = pointerRow ? 24 * (stack ? Math.max(rows, 1) : 1) : 0;
   return (
     <div className="mb-1 flex items-start gap-2">
       <div className="shrink-0 font-mono text-sm font-semibold text-faint" style={{ width: 58, paddingTop: top + 7 }}>
         {strip.label}
       </div>
       <div className="relative" style={{ width: strip.cells.length * (CELL + GAP) - GAP, height: top + CELL + 20 }}>
-        {[...groups].map(([slot, names]) => {
-          const c = pointerColor(names[0]);
-          return (
-            <motion.div
-              key={names.join("|")}
-              className="absolute left-0 top-0 whitespace-nowrap rounded-md border px-1.5 text-sm font-semibold leading-[20px]"
-              style={{ borderColor: c, background: mix(c, 16, "var(--surface)"), color: pointerText(names[0]), width: CELL, textAlign: "center" }}
-              initial={false}
-              animate={{ x: slot * (CELL + GAP), y: 0 }}
-              transition={{ duration: t(0.45), ease: [0.4, 0, 0.2, 1] }}
-            >
-              {names.join("·")}
-            </motion.div>
-          );
+        {[...groups].flatMap(([slot, names]) => {
+          const parts = stack && !joinable(names) ? names : [names.join("·")];
+          return parts.map((label, k) => {
+            const c = pointerColor(label.split("·")[0]);
+            const y = top - 24 * (k + 1);
+            return (
+              <motion.div
+                key={`${slot}:${label}`}
+                className="absolute left-0 top-0 flex justify-center"
+                style={{ width: CELL }}
+                initial={false}
+                animate={{ x: slot * (CELL + GAP), y }}
+                transition={{ duration: t(0.45), ease: [0.4, 0, 0.2, 1] }}
+              >
+                <span
+                  className="whitespace-nowrap rounded-md border px-1.5 text-center text-sm font-semibold leading-[20px]"
+                  style={{ borderColor: c, background: mix(c, 16, "var(--surface)"), color: pointerText(label.split("·")[0]), minWidth: CELL }}
+                >
+                  {label}
+                </span>
+              </motion.div>
+            );
+          });
         })}
         {strip.cells.map((c, k) => {
           const look = LOOKS[lookOf(false, false, c.state)];

@@ -78,7 +78,7 @@ export const usePlayer = create<PlayerState>((set, get) => ({
       set({ error: r.error, rawInput: text, playing: false });
       return false;
     }
-    set({ steps: r.steps, index: 0, playing: false, error: null, rawInput: text });
+    set({ steps: r.steps, index: 0, playing: r.steps.length > 1, error: null, rawInput: text });
     return true;
   },
 

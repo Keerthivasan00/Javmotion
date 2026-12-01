@@ -13,9 +13,14 @@
   --accent: #65b8ff;
   --glow: rgba(148, 180, 255, 0.16);
   --text: #e8eefb;
-  --text-muted: color-mix(in srgb, #e8eefb 65%, transparent);
-  --text-faint: color-mix(in srgb, #e8eefb 40%, transparent);
+  --text-muted: color-mix(in srgb, #e8eefb 70%, transparent);
+  --text-faint: color-mix(in srgb, #e8eefb 56%, transparent);
   --on-primary: #ffffff;
+  --t-active: #65b8ff;
+  --t-comparing: #fcd34d;
+  --t-moved: #65b8ff;
+  --t-done: #34d399;
+  --t-error: #f87171;
 }
 
 :root[data-theme="light"] {
@@ -30,8 +35,13 @@
   --glow: rgba(7, 95, 232, 0.14);
   --text: #071229;
   --text-muted: #4a5878;
-  --text-faint: color-mix(in srgb, #071229 40%, transparent);
+  --text-faint: color-mix(in srgb, #071229 58%, transparent);
   --on-primary: #ffffff;
+  --t-active: #075fe8;
+  --t-comparing: #92400e;
+  --t-moved: #0369a1;
+  --t-done: #047857;
+  --t-error: #b91c1c;
 }
 
 /* Animation semantic colors (same in both themes) */
@@ -71,6 +81,9 @@
   --color-done: var(--c-done);
   --color-error: var(--c-error);
   --color-ruled: var(--c-ruled);
+  --color-done-text: var(--t-done);
+  --color-comparing-text: var(--t-comparing);
+  --color-error-text: var(--t-error);
 
   --color-ptr-i: var(--p-i);
   --color-ptr-j: var(--p-j);

@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import { Compass } from "lucide-react";
+import { usePageMeta } from "../lib/meta";
 
 export function NotFoundPage() {
+  usePageMeta("Page Not Found — JavMotion", "That topic or page does not exist on JavMotion.");
   return (
     <div className="grid min-h-full place-items-center px-4 py-16 text-center">
       <div>

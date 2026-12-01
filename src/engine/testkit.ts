@@ -160,6 +160,65 @@ export function expectValidTrace<I>(lesson: Lesson<I>, steps: Step[]): void {
         for (const p of [v.ring.front, v.ring.rear]) if (p !== null) expect(p).toBeLessThan(v.ring.slots.length);
       }
       for (const st of v.strips) for (const [name, slot] of Object.entries(st.pointers)) expect(slot, `strip pointer ${name}`).toBeLessThan(st.cells.length);
+    } else if (v.kind === "grid") {
+      const rows = v.cells.length;
+      const cols = v.cells[0]?.length ?? 0;
+      for (const row of v.cells) expect(row.length).toBe(cols);
+      for (const d of v.deps ?? []) {
+        expect(d.row).toBeGreaterThanOrEqual(0);
+        expect(d.row).toBeLessThan(rows);
+        expect(d.col).toBeGreaterThanOrEqual(0);
+        expect(d.col).toBeLessThan(cols);
+      }
+      for (const op of s.ops) {
+        const refs = op.t === "compare" ? [op.a, op.b] : op.t === "highlight" || op.t === "visit" || op.t === "set" ? [op.target] : [];
+        for (const r of refs) {
+          const m = /^g(\d+):(\d+)$/.exec(r.id);
+          if (m) {
+            expect(Number(m[1])).toBeLessThan(rows);
+            expect(Number(m[2])).toBeLessThan(cols);
+          }
+        }
+      }
+    } else if (v.kind === "calls") {
+      expect(new Set(v.frames.map((f) => f.id)).size, "frame ids unique").toBe(v.frames.length);
+      const treeIds = new Set(v.tree.map((n) => n.id));
+      expect(treeIds.size, "rec tree ids unique").toBe(v.tree.length);
+      for (const n of v.tree) if (n.parent !== null) expect(treeIds.has(n.parent), `rec parent ${n.parent}`).toBe(true);
+      for (const st of v.strips) {
+        for (const [name, slot] of Object.entries(st.pointers)) {
+          expect(slot, `strip pointer ${name}`).toBeGreaterThanOrEqual(0);
+          expect(slot, `strip pointer ${name}`).toBeLessThan(st.cells.length);
+        }
+      }
+    } else if (v.kind === "graph") {
+      const nodeIds = new Set(v.nodes.map((n) => n.id));
+      expect(nodeIds.size, "graph node ids unique").toBe(v.nodes.length);
+      const edgeIds = new Set(v.edges.map((e) => e.id));
+      expect(edgeIds.size, "graph edge ids unique").toBe(v.edges.length);
+      for (const e of v.edges) {
+        expect(nodeIds.has(e.from), `edge ${e.id} from ${e.from}`).toBe(true);
+        expect(nodeIds.has(e.to), `edge ${e.id} to ${e.to}`).toBe(true);
+      }
+      for (const [name, id] of Object.entries(v.tags ?? {})) expect(nodeIds.has(id), `graph tag ${name} → ${id}`).toBe(true);
+      for (const st of v.strips ?? []) {
+        for (const [name, slot] of Object.entries(st.pointers)) {
+          expect(slot, `strip pointer ${name}`).toBeGreaterThanOrEqual(0);
+          expect(slot, `strip pointer ${name}`).toBeLessThan(st.cells.length);
+        }
+      }
+      for (const op of s.ops) {
+        const refs = op.t === "compare" ? [op.a, op.b] : op.t === "visit" || op.t === "highlight" || op.t === "set" ? [op.target] : [];
+        for (const r of refs) expect(nodeIds.has(r.id) || edgeIds.has(r.id), `graph op ref ${r.id}`).toBe(true);
+      }
+    } else if (v.kind === "bits") {
+      expect(v.width).toBeGreaterThan(0);
+      expect(new Set(v.rows.map((r) => r.id)).size, "bit row ids unique").toBe(v.rows.length);
+      for (const r of v.rows) expect(r.bits.length).toBe(v.width);
+      for (const [name, bitPos] of Object.entries(v.pointers ?? {})) {
+        expect(bitPos, `bit pointer ${name}`).toBeGreaterThanOrEqual(0);
+        expect(bitPos, `bit pointer ${name}`).toBeLessThan(v.width);
+      }
     }
   });
 

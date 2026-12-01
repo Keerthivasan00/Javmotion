@@ -152,6 +152,8 @@ const READY = new Set<string>([
   // Foundations
   "big-o",
   "memory-and-references",
+  "recursion",
+  "divide-and-conquer",
   // Arrays
   "arrays",
   "arraylist",
@@ -201,6 +203,19 @@ const READY = new Set<string>([
   "priorityqueue",
   "top-k",
   "median-of-stream",
+  // Graphs
+  "graph-representation",
+  "bfs",
+  "dfs",
+  "connected-components",
+  "cycle-detection",
+  "topological-sort",
+  "dijkstra",
+  "bellman-ford",
+  "floyd-warshall",
+  "union-find",
+  "kruskal",
+  "prim",
   // Sorting
   "bubble-sort",
   "selection-sort",
@@ -213,6 +228,27 @@ const READY = new Set<string>([
   // Searching
   "binary-search",
   "binary-search-on-answer",
+  // Greedy
+  "interval-scheduling",
+  "huffman-coding",
+  // Backtracking
+  "subsets",
+  "permutations",
+  "n-queens",
+  "rat-in-a-maze",
+  // Dynamic Programming
+  "memoization",
+  "tabulation",
+  "climbing-stairs",
+  "grid-paths",
+  "0-1-knapsack",
+  "coin-change",
+  "lis",
+  "lcs",
+  "edit-distance",
+  // Bits
+  "bit-basics-and-masks",
+  "bit-tricks",
 ]);
 
 export const categories: Category[] = Object.entries(SOURCE).map(([name, rows]) => ({

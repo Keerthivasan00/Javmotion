@@ -43,6 +43,13 @@ const COLORS: Record<string, string> = {
   t2: "var(--p-min)",
   probe: "var(--p-j)",
   b: "var(--p-j)",
+  u: "var(--p-i)",
+  v: "var(--p-j)",
+  w: "var(--p-min)",
+  src: "var(--p-low)",
+  dest: "var(--p-high)",
+  start: "var(--p-low)",
+  bit: "var(--p-i)",
 };
 
 export const pointerColor = (name: string): string => COLORS[name] ?? "var(--accent)";

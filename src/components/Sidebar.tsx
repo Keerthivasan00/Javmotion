@@ -1,26 +1,62 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ChevronDown, X } from "lucide-react";
-import { categories, getTopic } from "../data/topics";
+import { Check, ChevronDown, ChevronRight, X } from "lucide-react";
+import { categories, getTopic, topics } from "../data/topics";
 import { TABS, isTabActive } from "../data/tabs";
 import { useUI } from "../store/ui";
 import { SoonBadge } from "./Badges";
 import { Logo } from "./Logo";
+
+let savedScrollTop = 0;
 
 function TopicList({ onNavigate }: { onNavigate?: () => void }) {
   const { pathname } = useLocation();
   const { collapsed, completed, toggleGroup } = useUI();
   const activeSlug = pathname.slice(1);
   const activeCategory = useMemo(() => getTopic(activeSlug)?.category, [activeSlug]);
+  const navRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    if (navRef.current && savedScrollTop > 0) navRef.current.scrollTop = savedScrollTop;
+  }, []);
 
   // Make sure the group holding the active topic is open.
   useEffect(() => {
     if (activeCategory && useUI.getState().collapsed[activeCategory]) toggleGroup(activeCategory, true);
   }, [activeCategory, toggleGroup]);
 
+  const total = topics.length;
+  const completedCount = useMemo(() => topics.filter((t) => completed.includes(t.slug)).length, [completed]);
+  const pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+
   return (
-    <nav aria-label="Topics" className="flex-1 overflow-y-auto px-2 pb-6">
+    <nav
+      ref={navRef}
+      onScroll={(e) => {
+        savedScrollTop = e.currentTarget.scrollTop;
+      }}
+      aria-label="Topics"
+      className="flex-1 overflow-y-auto px-2 pb-6"
+    >
+      <div className="mx-1 mb-2 rounded-lg border border-border bg-surface px-3 py-2">
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-semibold uppercase tracking-wider text-faint">Progress</span>
+          <span className="font-mono font-semibold text-text">
+            {completedCount}/{total} ({pct}%)
+          </span>
+        </div>
+        <div
+          role="progressbar"
+          aria-label="Overall lesson progress"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-2"
+        >
+          <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${pct}%` }} />
+        </div>
+      </div>
       {categories.map((cat) => {
         const open = !collapsed[cat.name];
         const done = cat.topics.filter((t) => completed.includes(t.slug)).length;
@@ -65,7 +101,7 @@ function TopicList({ onNavigate }: { onNavigate?: () => void }) {
                           }`}
                         >
                           <span className="flex-1 truncate">{t.title}</span>
-                          {isDone && <Check size={14} className="text-done" aria-label="Completed" />}
+                          {isDone && <Check size={14} className="text-done-text" aria-label="Completed" />}
                           {t.status === "soon" && <SoonBadge />}
                         </Link>
                       </li>
@@ -84,31 +120,84 @@ function TopicList({ onNavigate }: { onNavigate?: () => void }) {
 export function Sidebar() {
   const { sidebarOpen, drawerOpen, setDrawer } = useUI();
   const { pathname } = useLocation();
+  const [hovered, setHovered] = useState(false);
+  const closeTimer = useRef<number | undefined>(undefined);
 
-  // Close the drawer whenever the route changes.
-  useEffect(() => setDrawer(false), [pathname, setDrawer]);
+  const openHover = () => {
+    if (closeTimer.current !== undefined) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = undefined;
+    }
+    setHovered(true);
+  };
 
-  // Esc closes the drawer.
+  const scheduleClose = () => {
+    if (closeTimer.current !== undefined) window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setHovered(false), 140);
+  };
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  // Close the drawer/hover overlay whenever the route changes.
   useEffect(() => {
-    if (!drawerOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrawer(false);
+    setDrawer(false);
+    setHovered(false);
+  }, [pathname, setDrawer]);
+
+  // Esc closes the drawer or hover sidebar.
+  useEffect(() => {
+    if (!drawerOpen && !hovered) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setDrawer(false);
+        setHovered(false);
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [drawerOpen, setDrawer]);
+  }, [drawerOpen, hovered, setDrawer]);
 
   return (
     <>
-      {/* Desktop sidebar */}
-      <aside
-        aria-label="Sidebar"
-        className={`hidden shrink-0 flex-col border-r border-border bg-bg-deep transition-[width] duration-200 md:flex ${
-          sidebarOpen ? "w-72" : "w-0 overflow-hidden border-r-0"
-        }`}
-      >
-        <div className="flex w-72 flex-1 flex-col overflow-hidden pt-2">
-          <TopicList />
-        </div>
-      </aside>
+      {/* Desktop pinned sidebar */}
+      {sidebarOpen && (
+        <aside aria-label="Sidebar" className="hidden w-72 shrink-0 flex-col border-r border-border bg-bg-deep md:flex">
+          <div className="flex w-72 flex-1 flex-col overflow-hidden pt-2">
+            <TopicList />
+          </div>
+        </aside>
+      )}
+
+      {/* Desktop hover-only left-edge trigger + floating overlay sidebar */}
+      {!sidebarOpen && (
+        <>
+          <div
+            onMouseEnter={openHover}
+            aria-hidden="true"
+            className="group fixed bottom-0 left-0 top-14 z-30 hidden w-3.5 cursor-pointer items-center justify-center md:flex"
+          >
+            <span className="flex h-12 w-2 items-center justify-center rounded-r-md border border-l-0 border-border bg-surface/90 text-faint shadow-glow transition group-hover:w-3 group-hover:border-accent/60 group-hover:text-accent">
+              <ChevronRight size={10} />
+            </span>
+          </div>
+          <AnimatePresence>
+            {hovered && (
+              <motion.aside
+                aria-label="Sidebar"
+                onMouseEnter={openHover}
+                onMouseLeave={scheduleClose}
+                initial={{ x: "-100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: "-100%" }}
+                transition={{ type: "tween", duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
+                className="absolute inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-border bg-bg-deep/95 pt-2 shadow-glow backdrop-blur md:flex"
+              >
+                <TopicList onNavigate={() => setHovered(false)} />
+              </motion.aside>
+            )}
+          </AnimatePresence>
+        </>
+      )}
 
       {/* Mobile drawer */}
       <AnimatePresence>

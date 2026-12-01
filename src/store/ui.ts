@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { readJSON, writeJSON } from "../lib/storage";
 
 const COLLAPSED_KEY = "javmotion:collapsed-groups";
-const SIDEBAR_KEY = "javmotion:sidebar-open";
+const SIDEBAR_KEY = "javmotion:sidebar-pinned";
 const DONE_KEY = "javmotion:completed";
 
 interface UIState {
@@ -22,7 +22,7 @@ interface UIState {
 }
 
 export const useUI = create<UIState>((set, get) => ({
-  sidebarOpen: readJSON<boolean>(SIDEBAR_KEY, true),
+  sidebarOpen: readJSON<boolean>(SIDEBAR_KEY, false),
   drawerOpen: false,
   searchOpen: false,
   collapsed: readJSON<Record<string, boolean>>(COLLAPSED_KEY, {}),

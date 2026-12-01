@@ -11,6 +11,8 @@ const LOADERS: Record<string, () => Promise<AnyLesson>> = {
   // Foundations
   "big-o": () => import("./bigO").then((m) => m.bigO),
   "memory-and-references": () => import("./memoryRefs").then((m) => m.memoryRefs),
+  "divide-and-conquer": () => import("./divideConquer").then((m) => m.divideConquer),
+  recursion: () => import("./recursion").then((m) => m.recursion),
   // Arrays
   arrays: () => import("./arrays").then((m) => m.arraysLesson),
   arraylist: () => import("./arrayList").then((m) => m.arrayList),
@@ -60,6 +62,19 @@ const LOADERS: Record<string, () => Promise<AnyLesson>> = {
   priorityqueue: () => import("./priorityQueue").then((m) => m.priorityQueue),
   "top-k": () => import("./topK").then((m) => m.topK),
   "median-of-stream": () => import("./medianStream").then((m) => m.medianStream),
+  // Graphs
+  "graph-representation": () => import("./graphRepresentation").then((m) => m.graphRepresentation),
+  bfs: () => import("./bfs").then((m) => m.bfs),
+  dfs: () => import("./dfs").then((m) => m.dfs),
+  "connected-components": () => import("./connectedComponents").then((m) => m.connectedComponents),
+  "cycle-detection": () => import("./cycleDetection").then((m) => m.cycleDetection),
+  "topological-sort": () => import("./topologicalSort").then((m) => m.topologicalSort),
+  dijkstra: () => import("./dijkstra").then((m) => m.dijkstra),
+  "bellman-ford": () => import("./bellmanFord").then((m) => m.bellmanFord),
+  "floyd-warshall": () => import("./floydWarshall").then((m) => m.floydWarshall),
+  "union-find": () => import("./unionFind").then((m) => m.unionFind),
+  kruskal: () => import("./kruskal").then((m) => m.kruskal),
+  prim: () => import("./prim").then((m) => m.prim),
   // Sorting
   "bubble-sort": () => import("./bubbleSort").then((m) => m.bubbleSort),
   "selection-sort": () => import("./selectionSort").then((m) => m.selectionSort),
@@ -72,6 +87,27 @@ const LOADERS: Record<string, () => Promise<AnyLesson>> = {
   // Searching
   "binary-search": () => import("./binarySearch").then((m) => m.binarySearch),
   "binary-search-on-answer": () => import("./searchOnAnswer").then((m) => m.searchOnAnswer),
+  // Greedy
+  "interval-scheduling": () => import("./intervalScheduling").then((m) => m.intervalScheduling),
+  "huffman-coding": () => import("./huffmanCoding").then((m) => m.huffmanCoding),
+  // Backtracking
+  subsets: () => import("./subsets").then((m) => m.subsets),
+  "n-queens": () => import("./nQueens").then((m) => m.nQueens),
+  "rat-in-a-maze": () => import("./ratMaze").then((m) => m.ratMaze),
+  permutations: () => import("./permutations").then((m) => m.permutations),
+  // Dynamic Programming
+  memoization: () => import("./memoization").then((m) => m.memoization),
+  tabulation: () => import("./tabulation").then((m) => m.tabulation),
+  "climbing-stairs": () => import("./climbingStairs").then((m) => m.climbingStairs),
+  "grid-paths": () => import("./gridPaths").then((m) => m.gridPaths),
+  "0-1-knapsack": () => import("./knapsack").then((m) => m.knapsack),
+  "coin-change": () => import("./coinChange").then((m) => m.coinChange),
+  lis: () => import("./lis").then((m) => m.lis),
+  lcs: () => import("./lcs").then((m) => m.lcs),
+  "edit-distance": () => import("./editDistance").then((m) => m.editDistance),
+  // Bits
+  "bit-basics-and-masks": () => import("./bitBasics").then((m) => m.bitBasics),
+  "bit-tricks": () => import("./bitTricks").then((m) => m.bitTricks),
 };
 
 const cache = new Map<string, Promise<AnyLesson>>();

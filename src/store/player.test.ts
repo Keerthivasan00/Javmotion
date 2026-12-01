@@ -56,10 +56,11 @@ describe("player store", () => {
     expect(s().steps).toBe(before);
   });
 
-  it("Run with good input replaces the trace and resets to step 0", () => {
+  it("Run with good input replaces the trace, resets to step 0, and starts playing", () => {
     s().setIndex(3);
     expect(s().run("2, 1")).toBe(true);
     expect(s().index).toBe(0);
+    expect(s().playing).toBe(true);
     expect(s().error).toBeNull();
     expect(s().steps).toHaveLength(bubbleSort.trace([2, 1]).length);
   });

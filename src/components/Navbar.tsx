@@ -19,12 +19,13 @@ export function Navbar() {
       <button className={`${iconBtn} md:hidden`} onClick={() => setDrawer(true)} aria-label="Open topics menu">
         <Menu size={18} />
       </button>
-      {/* desktop: collapse sidebar */}
+      {/* desktop: pin/unpin sidebar (otherwise reveals on left-edge hover) */}
       <button
         className={`${iconBtn} hidden md:grid`}
         onClick={toggleSidebar}
-        aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-        aria-pressed={!sidebarOpen}
+        aria-label={sidebarOpen ? "Unpin sidebar" : "Pin sidebar"}
+        title={sidebarOpen ? "Unpin sidebar" : "Pin sidebar (or hover left edge)"}
+        aria-pressed={sidebarOpen}
       >
         {sidebarOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
       </button>

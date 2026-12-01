@@ -71,7 +71,7 @@ function LoopRow({ loop, depth }: { loop: LoopCtx; depth: number }) {
           </span>
         )}
         {loop.text === undefined && loop.total !== undefined && loop.total <= 24 && <Dots loop={loop} />}
-        {loop.finished && <span className="text-sm font-medium text-done">loop finished (condition false)</span>}
+        {loop.finished && <span className="text-sm font-medium text-done-text">loop finished (condition false)</span>}
       </div>
     </motion.div>
   );
