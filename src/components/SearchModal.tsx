@@ -85,7 +85,8 @@ function Modal({ onClose }: { onClose: () => void }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search topics… (e.g. binary, dijkstra, stack)"
             aria-label="Search topics"
-            className="h-12 flex-1 bg-transparent text-base text-text outline-none placeholder:text-faint"
+            style={{ outline: "none", borderRadius: 0 }}
+            className="h-12 flex-1 bg-transparent text-base text-text placeholder:text-faint"
           />
           <kbd className="rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-faint">Esc</kbd>
         </div>
@@ -96,15 +97,20 @@ function Modal({ onClose }: { onClose: () => void }) {
               <button
                 onMouseMove={() => setIndex(i)}
                 onClick={() => go(t)}
+                style={{ outline: "none" }}
                 className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition ${
                   i === index ? "bg-primary/20 text-text" : "text-muted"
                 }`}
               >
                 <span className="flex-1 truncate text-sm font-medium">{t.title}</span>
-                <span className="hidden text-xs text-faint sm:inline">{t.category}</span>
-                <DifficultyBadge level={t.difficulty} />
+                <span className="hidden w-24 shrink-0 text-right text-xs text-faint sm:inline">{t.category}</span>
+                <span className="flex w-20 shrink-0 justify-center">
+                  <DifficultyBadge level={t.difficulty} />
+                </span>
                 {t.status === "soon" && <SoonBadge />}
-                {i === index && <CornerDownLeft size={14} className="text-faint" />}
+                <span className="flex w-4 shrink-0 justify-center">
+                  {i === index && <CornerDownLeft size={14} className="text-faint" />}
+                </span>
               </button>
             </li>
           ))}
