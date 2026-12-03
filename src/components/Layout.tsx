@@ -4,6 +4,7 @@ import { Navbar } from "./Navbar";
 import { Sidebar } from "./Sidebar";
 import { SearchModal } from "./SearchModal";
 import { Toast } from "./Toast";
+import { DeviceNotice } from "./DeviceNotice";
 
 export function Layout() {
   const { pathname } = useLocation();
@@ -30,6 +31,7 @@ export function Layout() {
       </div>
       <SearchModal />
       <Toast />
+      <DeviceNotice />
     </div>
   );
 }

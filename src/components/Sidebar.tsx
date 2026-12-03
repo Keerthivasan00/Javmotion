@@ -7,6 +7,7 @@ import { TABS, isTabActive, soonMessage } from "../data/tabs";
 import { useUI } from "../store/ui";
 import { SoonBadge } from "./Badges";
 import { Logo } from "./Logo";
+import { DrawerAuthor } from "./SocialLinks";
 
 let savedScrollTop = 0;
 
@@ -252,6 +253,7 @@ export function Sidebar() {
                 })}
               </div>
               <TopicList onNavigate={() => setDrawer(false)} />
+              <DrawerAuthor />
             </motion.div>
           </div>
         )}
